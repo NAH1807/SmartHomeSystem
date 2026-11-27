@@ -14,9 +14,6 @@ const TOPICS = {
     fanControl: 'smarthome/device/fan01/control',
 
     cameraStatus: 'smarthome/device/cam01/status',
-    cameraSecurity: 'smarthome/device/cam01/security',
-
-    security: 'smarthome/security/#',
 
     announce: 'smarthome/device/announce',
     register: 'smarthome/device/register',
@@ -104,8 +101,6 @@ function subscribeTopics() {
             TOPICS.fanStatus,
             TOPICS.fanTelemetry,
             TOPICS.cameraStatus,
-            TOPICS.cameraSecurity,
-            TOPICS.security,
             TOPICS.announce,
             TOPICS.register,
             TOPICS.configAck,
@@ -247,18 +242,6 @@ async function handleMessage(
         await handleCameraStatus(data);
         return;
     }
-
-    if (topic === TOPICS.cameraSecurity) {
-        await handleCameraSecurity(data);
-        return;
-    }
-
-    /*
-     * Security / quarantine
-     */
-    if (topic.startsWith('smarthome/security/')) {
-        await handleSecurity(data);
-    }
 }
 
 async function handleDiscovery(data) {
@@ -287,10 +270,6 @@ async function handleDiscovery(data) {
         data.control_topic?.toString() ||
         null;
 
-    const securityTopic =
-        data.security_topic?.toString() ||
-        null;
-
     const conn = await pool.getConnection();
 
     try {
@@ -305,16 +284,14 @@ async function handleDiscovery(data) {
                 device_ip,
                 config_topic,
                 control_topic,
-                security_topic,
                 is_online
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
             ON DUPLICATE KEY UPDATE
                 name = VALUES(name),
                 device_ip = VALUES(device_ip),
                 config_topic = VALUES(config_topic),
                 control_topic = VALUES(control_topic),
-                security_topic = VALUES(security_topic),
                 is_online = 1
             `,
             [
@@ -326,7 +303,6 @@ async function handleDiscovery(data) {
                 ip,
                 configTopic,
                 controlTopic,
-                securityTopic,
             ],
         );
 
@@ -576,10 +552,6 @@ async function handleCameraStatus(data) {
     const online =
         data.online !== false;
 
-    const securityState =
-        data.security_state?.toString() ||
-        'NORMAL';
-
     const conn = await pool.getConnection();
 
     try {
@@ -587,13 +559,11 @@ async function handleCameraStatus(data) {
             `
             UPDATE devices
             SET
-                is_online = ?,
-                security_state = ?
+                is_online = ?
             WHERE device_uid = ?
             `,
             [
                 online ? 1 : 0,
-                securityState,
                 deviceUid,
             ],
         );
@@ -602,70 +572,6 @@ async function handleCameraStatus(data) {
     }
 }
 
-async function handleCameraSecurity(data) {
-    const deviceUid =
-        data.device_id?.toString() ||
-        'ESP32-CAM-01';
-
-    const state =
-        data.state?.toString() ||
-        data.security_state?.toString() ||
-        'NORMAL';
-
-    await updateSecurityState(
-        deviceUid,
-        state,
-    );
-}
-
-async function handleSecurity(data) {
-    const deviceUid =
-        data.device_id?.toString();
-
-    if (!deviceUid) {
-        return;
-    }
-
-    const action =
-        data.action?.toString();
-
-    if (action === 'QUARANTINE') {
-        await updateSecurityState(
-            deviceUid,
-            'ATTACKED',
-        );
-    }
-
-    if (action === 'RELEASE') {
-        await updateSecurityState(
-            deviceUid,
-            'NORMAL',
-        );
-    }
-}
-
-async function updateSecurityState(
-    deviceUid,
-    state,
-) {
-    const conn = await pool.getConnection();
-
-    try {
-        await conn.query(
-            `
-            UPDATE devices
-            SET security_state = ?
-            WHERE device_uid = ?
-            `,
-            [
-                state,
-                deviceUid,
-            ],
-        );
-    } finally {
-        conn.release();
-    }
-}
 
 function normalizeDeviceType(type) {
     const value =

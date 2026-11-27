@@ -6,9 +6,6 @@ const {
     relayAll,
     fanLevel,
     motion,
-    cameraSecurity,
-    quarantine,
-    release,
     syncProfile,
 } = require('../controllers/mqtt');
 
@@ -32,21 +29,6 @@ router.post(
 router.post(
     '/fan/level',
     fanLevel,
-);
-
-router.post(
-    '/camera/security',
-    cameraSecurity,
-);
-
-router.post(
-    '/security/:deviceUid/quarantine',
-    quarantine,
-);
-
-router.post(
-    '/security/:deviceUid/release',
-    release,
 );
 
 router.post(

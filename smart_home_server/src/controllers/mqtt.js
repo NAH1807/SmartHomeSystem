@@ -401,140 +401,6 @@ async function motion(req, res) {
     }
 }
 
-/*
- * CAMERA SECURITY
- *
- * POST /api/mqtt/camera/security
- */
-async function cameraSecurity(req, res) {
-    try {
-        const {
-            device_uid,
-            state,
-        } = req.body;
-
-        const allowed = [
-            'NORMAL',
-            'SUSPICIOUS',
-            'ATTACKED',
-        ];
-
-        if (!device_uid) {
-            return res.status(400).json({
-                message: 'device_uid is required',
-            });
-        }
-
-        if (!allowed.includes(state)) {
-            return res.status(400).json({
-                message:
-                    'Invalid security state',
-            });
-        }
-
-        const topic =
-            await getSecurityTopic(
-                device_uid,
-            );
-
-        const payload = {
-            action: 'SET_SECURITY_STATE',
-            state,
-        };
-
-        await publish(
-            topic,
-            payload,
-        );
-
-        res.json({
-            success: true,
-            topic,
-            payload,
-        });
-    } catch (error) {
-        res.status(500).json({
-            message: error.message,
-        });
-    }
-}
-
-/*
- * QUARANTINE
- */
-async function quarantine(req, res) {
-    try {
-        const deviceUid =
-            req.params.deviceUid;
-
-        const reason =
-            req.body?.reason ||
-            'Manual test';
-
-        const topic =
-            `smarthome/security/${deviceUid}`;
-
-        const payload = {
-            device_id: deviceUid,
-            action: 'QUARANTINE',
-            reason,
-        };
-
-        await publish(
-            topic,
-            payload,
-        );
-
-        res.json({
-            success: true,
-            topic,
-            payload,
-        });
-    } catch (error) {
-        res.status(500).json({
-            message: error.message,
-        });
-    }
-}
-
-/*
- * RELEASE
- */
-async function release(req, res) {
-    try {
-        const deviceUid =
-            req.params.deviceUid;
-
-        const reason =
-            req.body?.reason ||
-            'Manual test';
-
-        const topic =
-            `smarthome/security/${deviceUid}`;
-
-        const payload = {
-            device_id: deviceUid,
-            action: 'RELEASE',
-            reason,
-        };
-
-        await publish(
-            topic,
-            payload,
-        );
-
-        res.json({
-            success: true,
-            topic,
-            payload,
-        });
-    } catch (error) {
-        res.status(500).json({
-            message: error.message,
-        });
-    }
-}
-
 
 
 async function syncProfile(req, res) {
@@ -733,25 +599,6 @@ async function getControlTopic(
     );
 }
 
-async function getSecurityTopic(
-    deviceUid,
-) {
-    const rows =
-        await pool.query(
-            `
-            SELECT security_topic
-            FROM devices
-            WHERE device_uid = ?
-            LIMIT 1
-            `,
-            [deviceUid],
-        );
-
-    return (
-        rows[0]?.security_topic ||
-        `smarthome/device/${shortDeviceId(deviceUid)}/security`
-    );
-}
 
 function shortDeviceId(deviceUid) {
     return String(deviceUid)
@@ -767,8 +614,5 @@ module.exports = {
     relayAll,
     fanLevel,
     motion,
-    cameraSecurity,
-    quarantine,
-    release,
     syncProfile,
 };

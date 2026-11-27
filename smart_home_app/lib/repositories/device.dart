@@ -45,26 +45,6 @@ class DeviceRepository {
     await apiService.deleteDevice(deviceId);
   }
 
-  Future<Device> setTargetTemperature(
-    int deviceId,
-    double value,
-  ) async {
-    return apiService.setDeviceTargetTemperature(
-      deviceId: deviceId,
-      temperature: value,
-    );
-  }
-
-  Future<Device> setAcMode(
-    int deviceId,
-    String mode,
-  ) async {
-    return apiService.setDeviceAcMode(
-      deviceId: deviceId,
-      mode: mode,
-    );
-  }
-
   // ============================================================
   // AUTOMATION PROFILE
   // ============================================================
@@ -165,44 +145,6 @@ class DeviceRepository {
     await apiService.fanLevel(
       deviceUid: deviceUid,
       level: level,
-    );
-  }
-
-  // ============================================================
-  // MQTT - CAMERA
-  // ============================================================
-
-  Future<void> cameraSecurity({
-    required String deviceUid,
-    required String state,
-  }) async {
-    await apiService.cameraSecurity(
-      deviceUid: deviceUid,
-      state: state,
-    );
-  }
-
-  // ============================================================
-  // DEVICE SECURITY
-  // ============================================================
-
-  Future<void> quarantineDevice({
-    required String deviceUid,
-    String reason = 'Manual test',
-  }) async {
-    await apiService.quarantineDevice(
-      deviceUid: deviceUid,
-      reason: reason,
-    );
-  }
-
-  Future<void> releaseDevice({
-    required String deviceUid,
-    String reason = 'Manual test',
-  }) async {
-    await apiService.releaseDevice(
-      deviceUid: deviceUid,
-      reason: reason,
     );
   }
 }

@@ -213,96 +213,6 @@ class ApiService {
     _checkResponse(response);
   }
 
-  // ============================================================
-  // SET INTENSITY
-  //
-  // PATCH /api/devices/:id/intensity
-  //
-  // Dùng cho:
-  // - Fan
-  // - Air Conditioner
-  //
-  // Giá trị: 0 -> 100
-  // ============================================================
-  Future<Device> setDeviceIntensity({
-    required int deviceId,
-    required double intensity,
-  }) async {
-    final value = intensity.clamp(0.0, 100.0).toDouble();
-
-    final response = await _client.patch(
-      Uri.parse('$baseUrl/devices/$deviceId/intensity'),
-      headers: _headers,
-      body: jsonEncode({'intensity': value}),
-    );
-
-    _checkResponse(response);
-
-    return _parseDeviceResponse(
-      response,
-      endpoint: 'PATCH /devices/$deviceId/intensity',
-    );
-  }
-
-  // ============================================================
-  // SET TARGET TEMPERATURE
-  //
-  // PATCH /api/devices/:id/temperature
-  //
-  // Chỉ dành cho Air Conditioner.
-  //
-  // 16 -> 30 °C
-  // ============================================================
-  Future<Device> setDeviceTargetTemperature({
-    required int deviceId,
-    required double temperature,
-  }) async {
-    final value = temperature.clamp(16.0, 30.0).toDouble();
-
-    final response = await _client.patch(
-      Uri.parse('$baseUrl/devices/$deviceId/temperature'),
-      headers: _headers,
-      body: jsonEncode({'target_temperature': value}),
-    );
-
-    _checkResponse(response);
-
-    return _parseDeviceResponse(
-      response,
-      endpoint: 'PATCH /devices/$deviceId/temperature',
-    );
-  }
-
-  // ============================================================
-  // SET AIR CONDITIONER MODE
-  //
-  // PATCH /api/devices/:id/ac-mode
-  //
-  // cool / fan / dry / auto
-  // ============================================================
-  Future<Device> setDeviceAcMode({
-    required int deviceId,
-    required String mode,
-  }) async {
-    const allowedModes = ['cool', 'fan', 'dry', 'auto'];
-
-    if (!allowedModes.contains(mode)) {
-      throw Exception('Invalid air conditioner mode: $mode');
-    }
-
-    final response = await _client.patch(
-      Uri.parse('$baseUrl/devices/$deviceId/ac-mode'),
-      headers: _headers,
-      body: jsonEncode({'ac_mode': mode}),
-    );
-
-    _checkResponse(response);
-
-    return _parseDeviceResponse(
-      response,
-      endpoint: 'PATCH /devices/$deviceId/ac-mode',
-    );
-  }
 
   // ============================================================
   // GET AUTOMATION PROFILE FOR DEVICE
@@ -494,49 +404,6 @@ class ApiService {
     _checkResponse(response);
   }
 
-  // Camera security control
-  Future<void> cameraSecurity({
-    required String deviceUid,
-    required String state,
-  }) async {
-    final response = await _client.post(
-      Uri.parse('$baseUrl/mqtt/camera/security'),
-      headers: _headers,
-      body: jsonEncode({'device_uid': deviceUid, 'state': state}),
-    );
-
-    _checkResponse(response);
-  }
-
-  // Quarantine device
-  Future<void> quarantineDevice({
-    required String deviceUid,
-    String reason = 'Manual test',
-  }) async {
-    final response = await _client.post(
-      Uri.parse('$baseUrl/mqtt/security/$deviceUid/quarantine'),
-      headers: _headers,
-      body: jsonEncode({'reason': reason}),
-    );
-
-    _checkResponse(response);
-  }
-
-  //Automation
-  // Release device from quarantine
-  Future<void> releaseDevice({
-    required String deviceUid,
-    String reason = 'Manual test',
-  }) async {
-    final response = await _client.post(
-      Uri.parse('$baseUrl/mqtt/security/$deviceUid/release'),
-      headers: _headers,
-      body: jsonEncode({'reason': reason}),
-    );
-
-    _checkResponse(response);
-  }
-
   // ============================================================
   // GET MOTION CONFIG
   //
@@ -658,30 +525,6 @@ class ApiService {
       return Map<String, dynamic>.from(decoded);
     }
     throw Exception('Invalid response format from POST /mqtt/motion/$deviceId');
-  }
-
-  // ============================================================
-  // PARSE DEVICE RESPONSE
-  // ============================================================
-  Device _parseDeviceResponse(
-    http.Response response, {
-    required String endpoint,
-  }) {
-    final dynamic decoded = jsonDecode(response.body);
-
-    if (decoded is Map<String, dynamic>) {
-      // {
-      //   "data": {...}
-      // }
-      if (decoded['data'] is Map) {
-        return Device.fromJson(Map<String, dynamic>.from(decoded['data']));
-      }
-
-      // API trả trực tiếp Device object.
-      return Device.fromJson(decoded);
-    }
-
-    throw Exception('Invalid response format from $endpoint');
   }
 
   // ============================================================

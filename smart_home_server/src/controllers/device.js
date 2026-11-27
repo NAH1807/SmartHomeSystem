@@ -76,8 +76,6 @@ async function getDevices(req, res) {
                 d.mqtt_topic,
                 d.config_topic,
                 d.control_topic,
-                d.security_topic,
-                d.security_state,
                 d.profile_version,
                 d.device_version,
                 d.is_online,
@@ -148,8 +146,6 @@ async function getDeviceById(req, res) {
                 d.mqtt_topic,
                 d.config_topic,
                 d.control_topic,
-                d.security_topic,
-                d.security_state,
                 d.profile_version,
                 d.device_version,
 
@@ -282,11 +278,10 @@ const createDevice = async (req, res, next) => {
                 (
                     device_id,
                     is_on,
-                    fan_speed,
-                    security_state
+                    fan_speed
                 )
             VALUES
-                (?, 0, 0, 'normal')
+                (?, 0, 0)
             `,
             [deviceId],
         );
@@ -400,18 +395,6 @@ async function updateDevice(req, res) {
             `, [deviceId]);
         }
 
-        /*
-         * Camera có security_state.
-         * Relay/Fan cũng giữ normal.
-         */
-        if (device_type !== 'camera') {
-            await connection.query(`
-                UPDATE device_states
-                SET security_state = 'normal'
-                WHERE device_id = ?
-            `, [deviceId]);
-        }
-
         const rows = await connection.query(`
             SELECT
                 d.id,
@@ -425,14 +408,12 @@ async function updateDevice(req, res) {
                 d.mqtt_topic,
                 d.config_topic,
                 d.control_topic,
-                d.security_topic,
 
                 d.is_online,
 
                 ds.is_on,
                 ds.temperature,
                 ds.fan_speed,
-                ds.security_state,
                 ds.profile_version,
                 ds.device_version
 
@@ -543,14 +524,12 @@ async function getDeviceObject(
             d.mqtt_topic,
             d.config_topic,
             d.control_topic,
-            d.security_topic,
 
             d.is_online,
 
             ds.is_on,
             ds.temperature,
             ds.fan_speed,
-            ds.security_state,
             ds.profile_version,
             ds.device_version
 
@@ -602,8 +581,6 @@ function getDeviceJson(row) {
 
         control_topic: row.control_topic || null,
 
-        security_topic: row.security_topic || null,
-
         // ================================================
         // STATUS
         // ================================================
@@ -624,13 +601,6 @@ function getDeviceJson(row) {
 
         temperature:
             toNumber(row.temperature),
-
-        // ================================================
-        // CAMERA
-        // ================================================
-
-        security_state:
-            row.security_state || 'normal',
 
         // ================================================
         // PROFILE
