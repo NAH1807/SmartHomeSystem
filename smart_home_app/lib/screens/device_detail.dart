@@ -818,7 +818,7 @@ class _RelayCardState extends State<_RelayCard> {
               provider: provider,
               motionEnabled: widget.motionEnabled,
               motionSensors: _motionSensors,
-              selectedSensor: widget.selectedSensors[3] ?? _motionSensors[2],
+              selectedSensor: widget.selectedSensors[4] ?? _motionSensors[3],
               onSensorSelected: (sensor) {
                 widget.onSensorSelected(3, sensor);
               },
