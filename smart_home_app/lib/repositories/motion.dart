@@ -62,7 +62,7 @@ class MotionRepository {
     required int deviceId,
     required String deviceName,
     required Map<int, String> sensorId,
-    required String motionMode,
+    required Map<int, String> motionModes,
     required int holdTime,
     required int cooldownTime,
   }) async {
@@ -71,9 +71,11 @@ class MotionRepository {
       deviceName: deviceName,
       settings: {
         'channels': sensorId.entries.map((entry) {
+          final channel = entry.key;
+
           return {
-            'id': entry.key,
-            'automation_mode': motionMode,
+            'id': channel,
+            'automation_mode': motionModes[channel] ?? 'manual',
             'motion': {
               'sensor_id': entry.value,
               'hold_seconds': holdTime,
