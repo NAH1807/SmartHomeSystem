@@ -136,7 +136,7 @@ function formatAutomation(automation) {
         time_off: automation.time_off,
         day_on_week: parseDays(automation.day_on_week),
         default_level: automation.default_level,
-        auto_mode: Boolean(Number(automation.auto_mode)),
+        auto_mode: automation.auto_mode,
         temperature_on: automation.temperature_on,
         temperature_off: automation.temperature_off,
 
