@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -25,10 +24,7 @@ import 'automation.dart';
 class DeviceDetailScreen extends StatefulWidget {
   final int deviceId;
 
-  const DeviceDetailScreen({
-    super.key,
-    required this.deviceId,
-  });
+  const DeviceDetailScreen({super.key, required this.deviceId});
 
   @override
   State<DeviceDetailScreen> createState() => _DeviceDetailScreenState();
@@ -59,19 +55,13 @@ class _DeviceDetailScreenState extends State<DeviceDetailScreen> {
 
         if (device == null) {
           return Scaffold(
-            appBar: AppBar(
-              title: const Text('Device'),
-            ),
-            body: const Center(
-              child: Text('Device not found'),
-            ),
+            appBar: AppBar(title: const Text('Device')),
+            body: const Center(child: Text('Device not found')),
           );
         }
 
         return Scaffold(
-          appBar: AppBar(
-            title: Text(device.name),
-          ),
+          appBar: AppBar(title: Text(device.name)),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -86,10 +76,7 @@ class _DeviceDetailScreenState extends State<DeviceDetailScreen> {
                     children: [
                       CircleAvatar(
                         radius: 42,
-                        child: Icon(
-                          device.icon,
-                          size: 42,
-                        ),
+                        child: Icon(device.icon, size: 42),
                       ),
                       const SizedBox(height: 16),
                       Text(
@@ -104,14 +91,10 @@ class _DeviceDetailScreenState extends State<DeviceDetailScreen> {
                       const SizedBox(height: 12),
                       Chip(
                         avatar: Icon(
-                          device.isOnline
-                              ? Icons.check
-                              : Icons.close,
+                          device.isOnline ? Icons.check : Icons.close,
                           size: 18,
                         ),
-                        label: Text(
-                          device.isOnline ? 'Online' : 'Offline',
-                        ),
+                        label: Text(device.isOnline ? 'Online' : 'Offline'),
                       ),
                     ],
                   ),
@@ -123,14 +106,11 @@ class _DeviceDetailScreenState extends State<DeviceDetailScreen> {
               // =================================================
               // FAN MOTION
               // =================================================
-
-              if (device.type == DeviceType.fan)
-                _MotionCard(device: device),
+              if (device.type == DeviceType.fan) _MotionCard(device: device),
 
               // =================================================
               // RELAY
               // =================================================
-
               if (device.type == DeviceType.relay)
                 _RelayCard(
                   device: device,
@@ -151,45 +131,32 @@ class _DeviceDetailScreenState extends State<DeviceDetailScreen> {
               // =================================================
               // FAN
               // =================================================
-
-              if (device.type == DeviceType.fan)
-                _FanCard(device: device),
+              if (device.type == DeviceType.fan) _FanCard(device: device),
 
               // =================================================
               // CAMERA
               // =================================================
-
-              if (device.type == DeviceType.camera)
-                _CameraCard(device: device),
+              if (device.type == DeviceType.camera) _CameraCard(device: device),
 
               // =================================================
               // AUTOMATION
               // =================================================
-
               const SizedBox(height: 16),
 
               if (device.type != DeviceType.camera)
                 Card(
                   child: ListTile(
-                    leading: const CircleAvatar(
-                      child: Icon(Icons.auto_mode),
-                    ),
+                    leading: const CircleAvatar(child: Icon(Icons.auto_mode)),
                     title: const Text(
                       'Automation',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    subtitle: const Text(
-                      'Schedule and automatic control',
-                    ),
+                    subtitle: const Text('Schedule and automatic control'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () async {
                       await Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) => AutomationScreen(
-                            deviceId: device.id,
-                          ),
+                          builder: (_) => AutomationScreen(deviceId: device.id),
                         ),
                       );
                     },
@@ -210,9 +177,7 @@ class _DeviceDetailScreenState extends State<DeviceDetailScreen> {
 class _MotionCard extends StatefulWidget {
   final Device device;
 
-  const _MotionCard({
-    required this.device,
-  });
+  const _MotionCard({required this.device});
 
   @override
   State<_MotionCard> createState() => _MotionCardState();
@@ -260,9 +225,7 @@ class _MotionCardState extends State<_MotionCard> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Không thể tải cấu hình Motion: $error',
-          ),
+          content: Text('Không thể tải cấu hình Motion: $error'),
           backgroundColor: Colors.red,
         ),
       );
@@ -292,9 +255,7 @@ class _MotionCardState extends State<_MotionCard> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Lưu cấu hình Motion thất bại: $error',
-          ),
+          content: Text('Lưu cấu hình Motion thất bại: $error'),
           backgroundColor: Colors.red,
         ),
       );
@@ -360,9 +321,7 @@ class _MotionCardState extends State<_MotionCard> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Cập nhật Motion thất bại: $error',
-          ),
+          content: Text('Cập nhật Motion thất bại: $error'),
           backgroundColor: Colors.red,
         ),
       );
@@ -438,17 +397,12 @@ class _MotionCardState extends State<_MotionCard> {
                   const SizedBox(height: 16),
 
                   // STATUS
-
                   Row(
                     children: [
                       Icon(
-                        _motionEnabled
-                            ? Icons.sensors
-                            : Icons.sensors_off,
+                        _motionEnabled ? Icons.sensors : Icons.sensors_off,
                         size: 20,
-                        color: _motionEnabled
-                            ? Colors.green
-                            : Colors.grey,
+                        color: _motionEnabled ? Colors.green : Colors.grey,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -458,9 +412,7 @@ class _MotionCardState extends State<_MotionCard> {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          color: _motionEnabled
-                              ? Colors.green
-                              : Colors.grey,
+                          color: _motionEnabled ? Colors.green : Colors.grey,
                         ),
                       ),
                       const Spacer(),
@@ -477,15 +429,12 @@ class _MotionCardState extends State<_MotionCard> {
                   ),
 
                   // MOTION CONFIGURATION
-
                   if (_motionEnabled) ...[
                     const SizedBox(height: 20),
 
                     const Text(
                       'Hold Time',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
 
                     const SizedBox(height: 8),
@@ -496,9 +445,9 @@ class _MotionCardState extends State<_MotionCard> {
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.timer_outlined),
                       ),
-                      items: [
-                        5, 10, 15, 20, 30, 45, 60, 90, 120,
-                      ].map((seconds) {
+                      items: [5, 10, 15, 20, 30, 45, 60, 90, 120].map((
+                        seconds,
+                      ) {
                         return DropdownMenuItem<int>(
                           value: seconds,
                           child: Text('$seconds giây'),
@@ -517,9 +466,7 @@ class _MotionCardState extends State<_MotionCard> {
 
                     const Text(
                       'Cooldown Time',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
 
                     const SizedBox(height: 8),
@@ -528,13 +475,11 @@ class _MotionCardState extends State<_MotionCard> {
                       initialValue: _cooldownSeconds,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
-                        prefixIcon: Icon(
-                          Icons.hourglass_bottom,
-                        ),
+                        prefixIcon: Icon(Icons.hourglass_bottom),
                       ),
-                      items: [
-                        3, 5, 10, 15, 20, 30, 45, 60, 90, 120,
-                      ].map((seconds) {
+                      items: [3, 5, 10, 15, 20, 30, 45, 60, 90, 120].map((
+                        seconds,
+                      ) {
                         return DropdownMenuItem<int>(
                           value: seconds,
                           child: Text('$seconds giây'),
@@ -551,7 +496,6 @@ class _MotionCardState extends State<_MotionCard> {
                   ],
 
                   // LOADING
-
                   if (_isSaving) ...[
                     const SizedBox(height: 16),
                     const Row(
@@ -559,17 +503,12 @@ class _MotionCardState extends State<_MotionCard> {
                         SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                         SizedBox(width: 10),
                         Text(
                           'Updating configuration...',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey,
-                          ),
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
                         ),
                       ],
                     ),
@@ -634,14 +573,11 @@ class _RelayCardState extends State<_RelayCard> {
   // ============================================================
 
   Future<void> _loadConfiguration() async {
+    final motionProvider = context.read<MotionProvider>();
+    final deviceProvider = context.read<DeviceProvider>();
     try {
-      final motion = await context
-          .read<MotionProvider>()
-          .loadMotionConfig(widget.device.id);
-
-      final automation = await context
-          .read<DeviceProvider>()
-          .getAutomation(widget.device.id);
+      final motion = await motionProvider.loadMotionConfig(widget.device.id);
+      final automation = await deviceProvider.getAutomation(widget.device.id);
 
       if (!mounted) return;
 
@@ -651,12 +587,19 @@ class _RelayCardState extends State<_RelayCard> {
           _cooldownSeconds = motion.cooldownTime;
         }
 
+        for (int channel = 1; channel <= 4; channel++) {
+          widget.motionEnabledByChannel[channel] =
+              motion?.motionRelay[channel] ?? false;
+          widget.selectedSensors[channel] =
+              motion?.motionSensors[channel] ??
+              widget.selectedSensors[channel] ??
+              'PIR-SR602-0$channel';
+        }
+
         _automationEnabled = automation?.enabled ?? false;
       });
     } catch (error) {
-      debugPrint(
-        'Load Relay Motion configuration error: $error',
-      );
+      debugPrint('Load Relay Motion configuration error: $error');
     }
   }
 
@@ -705,9 +648,7 @@ class _RelayCardState extends State<_RelayCard> {
       await context.read<MotionProvider>().motionRelay(
         deviceId: widget.device.id,
         deviceName: widget.device.name,
-        sensorId: Map<int, String>.from(
-          widget.selectedSensors,
-        ),
+        sensorId: Map<int, String>.from(widget.selectedSensors),
         motionModes: motionModes,
         holdTime: _holdSeconds,
         cooldownTime: _cooldownSeconds,
@@ -719,9 +660,7 @@ class _RelayCardState extends State<_RelayCard> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Cập nhật Motion thất bại: $error',
-          ),
+          content: Text('Cập nhật Motion thất bại: $error'),
           backgroundColor: Colors.red,
         ),
       );
@@ -740,15 +679,10 @@ class _RelayCardState extends State<_RelayCard> {
   // CHANGE MOTION OF ONE CHANNEL
   // ============================================================
 
-  Future<void> _changeMotion(
-    int channel,
-    bool value,
-  ) async {
+  Future<void> _changeMotion(int channel, bool value) async {
     if (_saving || !widget.device.isOnline) return;
 
-    final oldStates = Map<int, bool>.from(
-      widget.motionEnabledByChannel,
-    );
+    final oldStates = Map<int, bool>.from(widget.motionEnabledByChannel);
 
     final newStates = Map<int, bool>.from(oldStates);
     newStates[channel] = value;
@@ -756,16 +690,11 @@ class _RelayCardState extends State<_RelayCard> {
     widget.onMotionChanged(channel, value);
 
     try {
-      await _sendMotionConfiguration(
-        motionStates: newStates,
-      );
+      await _sendMotionConfiguration(motionStates: newStates);
     } catch (_) {
       if (!mounted) return;
 
-      widget.onMotionChanged(
-        channel,
-        oldStates[channel] ?? false,
-      );
+      widget.onMotionChanged(channel, oldStates[channel] ?? false);
     }
   }
 
@@ -773,10 +702,7 @@ class _RelayCardState extends State<_RelayCard> {
   // CHANGE SENSOR
   // ============================================================
 
-  Future<void> _changeSensor(
-    int channel,
-    String sensor,
-  ) async {
+  Future<void> _changeSensor(int channel, String sensor) async {
     if (_saving || !widget.device.isOnline) return;
 
     final oldSensor = widget.selectedSensors[channel];
@@ -785,9 +711,7 @@ class _RelayCardState extends State<_RelayCard> {
 
     try {
       await _sendMotionConfiguration(
-        motionStates: Map<int, bool>.from(
-          widget.motionEnabledByChannel,
-        ),
+        motionStates: Map<int, bool>.from(widget.motionEnabledByChannel),
       );
     } catch (_) {
       if (!mounted || oldSensor == null) return;
@@ -811,9 +735,7 @@ class _RelayCardState extends State<_RelayCard> {
 
     try {
       await _sendMotionConfiguration(
-        motionStates: Map<int, bool>.from(
-          widget.motionEnabledByChannel,
-        ),
+        motionStates: Map<int, bool>.from(widget.motionEnabledByChannel),
       );
     } catch (_) {
       if (!mounted) return;
@@ -839,9 +761,7 @@ class _RelayCardState extends State<_RelayCard> {
 
     try {
       await _sendMotionConfiguration(
-        motionStates: Map<int, bool>.from(
-          widget.motionEnabledByChannel,
-        ),
+        motionStates: Map<int, bool>.from(widget.motionEnabledByChannel),
       );
     } catch (_) {
       if (!mounted) return;
@@ -874,43 +794,28 @@ class _RelayCardState extends State<_RelayCard> {
 
             const Text(
               'Relay Control',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 4),
 
             Text(
               'Control 4 lights',
-              style: TextStyle(
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(color: Colors.grey.shade600),
             ),
 
             const SizedBox(height: 16),
 
             // ALL ON / OFF
-
             Container(
               decoration: BoxDecoration(
-                border: Border.all(
-                  color: Theme.of(context).dividerColor,
-                ),
+                border: Border.all(color: Theme.of(context).dividerColor),
                 borderRadius: BorderRadius.circular(12),
               ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 4,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: Row(
                 children: [
-                  Icon(
-                    allOn
-                        ? Icons.lightbulb
-                        : Icons.lightbulb_outline,
-                  ),
+                  Icon(allOn ? Icons.lightbulb : Icons.lightbulb_outline),
 
                   const SizedBox(width: 12),
 
@@ -920,16 +825,14 @@ class _RelayCardState extends State<_RelayCard> {
                       children: [
                         const Text(
                           'All lights',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         Text(
                           allOn
                               ? 'All 4 lights are ON'
                               : anyOn
-                                  ? 'Some lights are ON'
-                                  : 'All lights are OFF',
+                              ? 'Some lights are ON'
+                              : 'All lights are OFF',
                         ),
                       ],
                     ),
@@ -966,7 +869,6 @@ class _RelayCardState extends State<_RelayCard> {
             const SizedBox(height: 12),
 
             // MOTION CONFIGURATION
-
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -981,10 +883,7 @@ class _RelayCardState extends State<_RelayCard> {
                 children: [
                   const Row(
                     children: [
-                      Icon(
-                        Icons.sensors,
-                        color: Colors.orange,
-                      ),
+                      Icon(Icons.sensors, color: Colors.orange),
                       SizedBox(width: 8),
                       Text(
                         'Motion Configuration',
@@ -1000,9 +899,7 @@ class _RelayCardState extends State<_RelayCard> {
 
                   const Text(
                     'Hold Time',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
 
                   const SizedBox(height: 6),
@@ -1014,9 +911,7 @@ class _RelayCardState extends State<_RelayCard> {
                       prefixIcon: Icon(Icons.timer_outlined),
                       isDense: true,
                     ),
-                    items: [
-                      5, 10, 15, 20, 30, 45, 60, 90, 120,
-                    ].map((seconds) {
+                    items: [5, 10, 15, 20, 30, 45, 60, 90, 120].map((seconds) {
                       return DropdownMenuItem<int>(
                         value: seconds,
                         child: Text('$seconds giây'),
@@ -1031,9 +926,7 @@ class _RelayCardState extends State<_RelayCard> {
 
                   const Text(
                     'Cooldown Time',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
 
                   const SizedBox(height: 6),
@@ -1042,14 +935,12 @@ class _RelayCardState extends State<_RelayCard> {
                     initialValue: _cooldownSeconds,
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
-                      prefixIcon: Icon(
-                        Icons.hourglass_bottom,
-                      ),
+                      prefixIcon: Icon(Icons.hourglass_bottom),
                       isDense: true,
                     ),
-                    items: [
-                      3, 5, 10, 15, 20, 30, 45, 60, 90, 120,
-                    ].map((seconds) {
+                    items: [3, 5, 10, 15, 20, 30, 45, 60, 90, 120].map((
+                      seconds,
+                    ) {
                       return DropdownMenuItem<int>(
                         value: seconds,
                         child: Text('$seconds giây'),
@@ -1066,13 +957,9 @@ class _RelayCardState extends State<_RelayCard> {
             const SizedBox(height: 16),
 
             // INDIVIDUAL LIGHT CONTROL
-
             const Text(
               'Individual Light Control',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 10),
@@ -1083,8 +970,7 @@ class _RelayCardState extends State<_RelayCard> {
                 channel: channel,
                 name: 'Light $channel',
                 provider: provider,
-                motionEnabled:
-                    widget.motionEnabledByChannel[channel] ?? false,
+                motionEnabled: widget.motionEnabledByChannel[channel] ?? false,
                 motionSensors: _motionSensors,
                 selectedSensor:
                     widget.selectedSensors[channel] ??
@@ -1098,12 +984,10 @@ class _RelayCardState extends State<_RelayCard> {
                 saving: _saving,
               ),
 
-              if (channel != 4)
-                const SizedBox(height: 8),
+              if (channel != 4) const SizedBox(height: 8),
             ],
 
             // SYNC STATUS
-
             if (_saving) ...[
               const SizedBox(height: 16),
               const Row(
@@ -1111,17 +995,12 @@ class _RelayCardState extends State<_RelayCard> {
                   SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                   SizedBox(width: 10),
                   Text(
                     'Updating configuration...',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
-                    ),
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                 ],
               ),
@@ -1131,10 +1010,7 @@ class _RelayCardState extends State<_RelayCard> {
               const SizedBox(height: 12),
               const Text(
                 'Thiết bị đang Offline. Không thể thay đổi cấu hình.',
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: Colors.red, fontSize: 12),
               ),
             ],
           ],
@@ -1181,14 +1057,9 @@ class _RelayChannelTile extends StatelessWidget {
     final bool isOn = device.isRelayChannelOn(channel);
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 10,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        border: Border.all(
-          color: Theme.of(context).dividerColor,
-        ),
+        border: Border.all(color: Theme.of(context).dividerColor),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -1198,9 +1069,7 @@ class _RelayChannelTile extends StatelessWidget {
           Row(
             children: [
               Icon(
-                isOn
-                    ? Icons.lightbulb
-                    : Icons.lightbulb_outline,
+                isOn ? Icons.lightbulb : Icons.lightbulb_outline,
                 color: isOn ? Colors.orange : null,
                 size: 26,
               ),
@@ -1213,29 +1082,14 @@ class _RelayChannelTile extends StatelessWidget {
                   children: [
                     Text(
                       name,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      isOn ? 'Đèn đang bật' : 'Đèn đang tắt',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isOn ? Colors.green : Colors.grey,
-                      ),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
               ),
 
-              const Text(
-                'Relay',
-                style: TextStyle(fontSize: 12),
-              ),
-
               Switch(
-                materialTapTargetSize:
-                    MaterialTapTargetSize.shrinkWrap,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 value: isOn,
                 onChanged: device.isOnline
                     ? (value) async {
@@ -1251,8 +1105,7 @@ class _RelayChannelTile extends StatelessWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                provider.error ??
-                                    'Failed to control $name',
+                                provider.error ?? 'Failed to control $name',
                               ),
                             ),
                           );
@@ -1266,16 +1119,11 @@ class _RelayChannelTile extends StatelessWidget {
           const Divider(height: 16),
 
           // MOTION SWITCH
-
           Row(
             children: [
               Icon(
-                motionEnabled
-                    ? Icons.sensors
-                    : Icons.sensors_off,
-                color: motionEnabled
-                    ? Colors.orange
-                    : Colors.grey,
+                motionEnabled ? Icons.sensors : Icons.sensors_off,
+                color: motionEnabled ? Colors.orange : Colors.grey,
               ),
 
               const SizedBox(width: 10),
@@ -1286,38 +1134,21 @@ class _RelayChannelTile extends StatelessWidget {
                   children: [
                     const Text(
                       'Motion Sensor',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      motionEnabled
-                          ? 'Tự động điều khiển theo cảm biến'
-                          : 'Không sử dụng cảm biến',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: motionEnabled
-                            ? Colors.green
-                            : Colors.grey,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
               ),
 
               Switch(
-                materialTapTargetSize:
-                    MaterialTapTargetSize.shrinkWrap,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 value: motionEnabled,
-                onChanged: device.isOnline && !saving
-                    ? onMotionChanged
-                    : null,
+                onChanged: device.isOnline && !saving ? onMotionChanged : null,
               ),
             ],
           ),
 
           // SENSOR SELECTION
-
           if (motionEnabled) ...[
             const SizedBox(height: 6),
 
@@ -1334,10 +1165,7 @@ class _RelayChannelTile extends StatelessWidget {
                 Expanded(
                   child: Text(
                     selectedSensor ?? 'Chưa chọn cảm biến',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.orange,
-                    ),
+                    style: const TextStyle(fontSize: 12, color: Colors.orange),
                   ),
                 ),
 
@@ -1358,9 +1186,7 @@ class _RelayChannelTile extends StatelessWidget {
                                   ? Icons.radio_button_checked
                                   : Icons.radio_button_unchecked,
                               size: 20,
-                              color: selected
-                                  ? Colors.orange
-                                  : Colors.grey,
+                              color: selected ? Colors.orange : Colors.grey,
                             ),
                             const SizedBox(width: 10),
                             Text(sensor),
@@ -1375,15 +1201,9 @@ class _RelayChannelTile extends StatelessWidget {
                       children: [
                         Text(
                           'Chọn cảm biến',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.blue,
-                          ),
+                          style: TextStyle(fontSize: 12, color: Colors.blue),
                         ),
-                        Icon(
-                          Icons.arrow_drop_down,
-                          color: Colors.blue,
-                        ),
+                        Icon(Icons.arrow_drop_down, color: Colors.blue),
                       ],
                     ),
                   ),
@@ -1404,9 +1224,7 @@ class _RelayChannelTile extends StatelessWidget {
 class _FanCard extends StatelessWidget {
   final Device device;
 
-  const _FanCard({
-    required this.device,
-  });
+  const _FanCard({required this.device});
 
   @override
   Widget build(BuildContext context) {
@@ -1418,9 +1236,7 @@ class _FanCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -1437,11 +1253,7 @@ class _FanCard extends StatelessWidget {
                     color: Colors.blue.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(
-                    Icons.air,
-                    color: Colors.blue,
-                    size: 26,
-                  ),
+                  child: const Icon(Icons.air, color: Colors.blue, size: 26),
                 ),
 
                 const SizedBox(width: 12),
@@ -1449,10 +1261,7 @@ class _FanCard extends StatelessWidget {
                 const Expanded(
                   child: Text(
                     'Fan Control',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                   ),
                 ),
 
@@ -1480,7 +1289,6 @@ class _FanCard extends StatelessWidget {
             const SizedBox(height: 16),
 
             // STATUS
-
             Row(
               children: [
                 Icon(
@@ -1516,7 +1324,6 @@ class _FanCard extends StatelessWidget {
             const SizedBox(height: 16),
 
             // LEVEL BUTTONS
-
             Row(
               children: [
                 Expanded(
@@ -1525,10 +1332,7 @@ class _FanCard extends StatelessWidget {
                     currentLevel: currentLevel,
                     enabled: device.isOnline,
                     onPressed: () {
-                      provider.fanLevel(
-                        deviceId: device.id,
-                        level: 1,
-                      );
+                      provider.fanLevel(deviceId: device.id, level: 1);
                     },
                   ),
                 ),
@@ -1541,10 +1345,7 @@ class _FanCard extends StatelessWidget {
                     currentLevel: currentLevel,
                     enabled: device.isOnline,
                     onPressed: () {
-                      provider.fanLevel(
-                        deviceId: device.id,
-                        level: 2,
-                      );
+                      provider.fanLevel(deviceId: device.id, level: 2);
                     },
                   ),
                 ),
@@ -1557,10 +1358,7 @@ class _FanCard extends StatelessWidget {
                     currentLevel: currentLevel,
                     enabled: device.isOnline,
                     onPressed: () {
-                      provider.fanLevel(
-                        deviceId: device.id,
-                        level: 3,
-                      );
+                      provider.fanLevel(deviceId: device.id, level: 3);
                     },
                   ),
                 ),
@@ -1568,17 +1366,12 @@ class _FanCard extends StatelessWidget {
             ),
 
             // TEMPERATURE
-
             if (device.temperature != null) ...[
               const SizedBox(height: 16),
 
               Row(
                 children: [
-                  const Icon(
-                    Icons.thermostat,
-                    size: 20,
-                    color: Colors.orange,
-                  ),
+                  const Icon(Icons.thermostat, size: 20, color: Colors.orange),
 
                   const SizedBox(width: 8),
 
@@ -1626,10 +1419,8 @@ class _FanLevelButton extends StatelessWidget {
         onPressed: enabled ? onPressed : null,
         style: ElevatedButton.styleFrom(
           elevation: 0,
-          backgroundColor:
-              selected ? Colors.blue : Colors.grey.shade100,
-          foregroundColor:
-              selected ? Colors.white : Colors.black87,
+          backgroundColor: selected ? Colors.blue : Colors.grey.shade100,
+          foregroundColor: selected ? Colors.white : Colors.black87,
           disabledBackgroundColor: Colors.grey.shade200,
           disabledForegroundColor: Colors.grey,
           shape: RoundedRectangleBorder(
@@ -1638,9 +1429,7 @@ class _FanLevelButton extends StatelessWidget {
         ),
         child: Text(
           'Level $level',
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
     );
@@ -1654,23 +1443,16 @@ class _FanLevelButton extends StatelessWidget {
 class _CameraCard extends StatelessWidget {
   final Device device;
 
-  const _CameraCard({
-    required this.device,
-  });
+  const _CameraCard({required this.device});
 
   @override
   Widget build(BuildContext context) {
     final bool online = device.isOnline;
 
     return Card(
-      margin: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 8,
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       elevation: 3,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -1715,9 +1497,7 @@ class _CameraCard extends StatelessWidget {
                             height: 8,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: online
-                                  ? Colors.green
-                                  : Colors.red,
+                              color: online ? Colors.green : Colors.red,
                             ),
                           ),
 
@@ -1727,9 +1507,7 @@ class _CameraCard extends StatelessWidget {
                             online ? 'Online' : 'Offline',
                             style: TextStyle(
                               fontSize: 13,
-                              color: online
-                                  ? Colors.green
-                                  : Colors.red,
+                              color: online ? Colors.green : Colors.red,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -1757,9 +1535,7 @@ class _CameraCard extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => CameraScreen(
-                              device: device,
-                            ),
+                            builder: (_) => CameraScreen(device: device),
                           ),
                         );
                       }
@@ -1767,10 +1543,7 @@ class _CameraCard extends StatelessWidget {
                 icon: const Icon(Icons.play_arrow_rounded),
                 label: const Text(
                   'Xem camera',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 ),
                 style: ElevatedButton.styleFrom(
                   shape: RoundedRectangleBorder(
@@ -1793,19 +1566,14 @@ class _CameraCard extends StatelessWidget {
 class CameraScreen extends StatelessWidget {
   final Device device;
 
-  const CameraScreen({
-    super.key,
-    required this.device,
-  });
+  const CameraScreen({super.key, required this.device});
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) {
         final provider = CameraProvider(
-          repository: CameraRepository(
-            CameraRecordingService(),
-          ),
+          repository: CameraRepository(CameraRecordingService()),
           cameraId: device.deviceUid.toString(),
         );
 
@@ -1823,15 +1591,12 @@ class CameraScreen extends StatelessWidget {
 // ============================================================
 
 class _CameraScreenView extends StatefulWidget {
-  const _CameraScreenView({
-    required this.device,
-  });
+  const _CameraScreenView({required this.device});
 
   final Device device;
 
   @override
-  State<_CameraScreenView> createState() =>
-      _CameraScreenViewState();
+  State<_CameraScreenView> createState() => _CameraScreenViewState();
 }
 
 class _CameraScreenViewState extends State<_CameraScreenView> {
@@ -1867,13 +1632,7 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
       return null;
     }
 
-    return DateTime(
-      date.year,
-      date.month,
-      date.day,
-      time.hour,
-      time.minute,
-    );
+    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 
   String _formatDateTime(DateTime value) {
@@ -1895,10 +1654,7 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
 
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
-      appBar: AppBar(
-        title: Text(widget.device.name),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(widget.device.name), centerTitle: true),
       body: Column(
         children: [
           Padding(
@@ -1953,18 +1709,14 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
       icon: Icon(icon),
       label: Text(title),
       style: ElevatedButton.styleFrom(
-        backgroundColor:
-            selected ? Colors.blue : Colors.white,
-        foregroundColor:
-            selected ? Colors.white : Colors.black87,
+        backgroundColor: selected ? Colors.blue : Colors.white,
+        foregroundColor: selected ? Colors.white : Colors.black87,
         elevation: selected ? 2 : 0,
         padding: const EdgeInsets.symmetric(vertical: 14),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: selected
-                ? Colors.blue
-                : Colors.grey.shade300,
+            color: selected ? Colors.blue : Colors.grey.shade300,
           ),
         ),
       ),
@@ -1985,26 +1737,23 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
             width: double.infinity,
             child: camera.liveLoading
                 ? const Center(
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                    ),
+                    child: CircularProgressIndicator(color: Colors.white),
                   )
-                : camera.liveError ||
-                      camera.liveStreamUrl == null
-                    ? _liveErrorWidget(camera)
-                    : InAppWebView(
-                        key: ValueKey(camera.liveSessionId),
-                        initialUrlRequest: URLRequest(
-                          url: WebUri(camera.liveStreamUrl!),
-                        ),
-                        initialSettings: InAppWebViewSettings(
-                          javaScriptEnabled: true,
-                          transparentBackground: false,
-                          supportZoom: false,
-                          disableHorizontalScroll: true,
-                          disableVerticalScroll: true,
-                        ),
-                      ),
+                : camera.liveError || camera.liveStreamUrl == null
+                ? _liveErrorWidget(camera)
+                : InAppWebView(
+                    key: ValueKey(camera.liveSessionId),
+                    initialUrlRequest: URLRequest(
+                      url: WebUri(camera.liveStreamUrl!),
+                    ),
+                    initialSettings: InAppWebViewSettings(
+                      javaScriptEnabled: true,
+                      transparentBackground: false,
+                      supportZoom: false,
+                      disableHorizontalScroll: true,
+                      disableVerticalScroll: true,
+                    ),
+                  ),
           ),
         ),
 
@@ -2013,18 +1762,11 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
         const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.circle,
-              color: Colors.red,
-              size: 12,
-            ),
+            Icon(Icons.circle, color: Colors.red, size: 12),
             SizedBox(width: 8),
             Text(
               'Đang xem trực tiếp',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 15,
-              ),
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
             ),
           ],
         ),
@@ -2043,11 +1785,7 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
-            Icons.videocam_off,
-            color: Colors.white,
-            size: 56,
-          ),
+          const Icon(Icons.videocam_off, color: Colors.white, size: 56),
 
           const SizedBox(height: 12),
 
@@ -2072,10 +1810,7 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
   // HISTORY VIEW
   // ============================================================
 
-  Widget _buildHistoryView(
-    BuildContext context,
-    CameraProvider camera,
-  ) {
+  Widget _buildHistoryView(BuildContext context, CameraProvider camera) {
     final isVideoPlaying =
         camera.videoController != null &&
         camera.videoController!.value.isInitialized;
@@ -2097,10 +1832,7 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
               children: [
                 const Text(
                   'Khoảng thời gian xem lại',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 16),
@@ -2162,9 +1894,7 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
         const SizedBox(height: 12),
 
         // VIDEO PLAYER
-
-        if (isVideoPlaying)
-          _buildVideoPlayer(camera),
+        if (isVideoPlaying) _buildVideoPlayer(camera),
 
         if (camera.videoLoading)
           const Padding(
@@ -2182,183 +1912,147 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
           ),
 
         // HISTORY LIST HEADER
-
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 8,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
             children: [
-              const Icon(
-                Icons.video_library_outlined,
-                color: Colors.blue,
-              ),
+              const Icon(Icons.video_library_outlined, color: Colors.blue),
 
               const SizedBox(width: 8),
 
               const Text(
                 'Danh sách video',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
 
               const Spacer(),
 
               Text(
                 '${camera.segments.length} video',
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
               ),
             ],
           ),
         ),
 
         // HISTORY LIST
-
         Expanded(
           child: camera.historyLoading
-              ? const Center(
-                  child: CircularProgressIndicator(),
+              ? const Center(child: CircularProgressIndicator())
+              : camera.historyError != null && camera.segments.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(
+                      camera.historyError!,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 )
-              : camera.historyError != null &&
-                    camera.segments.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Text(
-                          camera.historyError!,
-                          textAlign: TextAlign.center,
+              : camera.segments.isEmpty
+              ? const Center(
+                  child: Text(
+                    'Chưa có video. Hãy chọn khoảng thời gian để tìm kiếm.',
+                    textAlign: TextAlign.center,
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  itemCount: camera.segments.length,
+                  itemBuilder: (context, index) {
+                    final segment = camera.segments[index];
+
+                    final start = DateTime.tryParse(
+                      segment['start_time_local']?.toString() ??
+                          segment['start_time']?.toString() ??
+                          '',
+                    );
+
+                    final end = DateTime.tryParse(
+                      segment['end_time_local']?.toString() ??
+                          segment['end_time']?.toString() ??
+                          '',
+                    );
+
+                    final fileSize = segment['file_size'] is num
+                        ? (segment['file_size'] as num).toDouble()
+                        : double.tryParse(
+                                segment['file_size']?.toString() ?? '0',
+                              ) ??
+                              0;
+
+                    final isSelected = _selectedSegment == segment;
+
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      color: isSelected ? Colors.blue.shade50 : Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: BorderSide(
+                          color: isSelected
+                              ? Colors.blue
+                              : Colors.grey.shade200,
+                          width: isSelected ? 1.5 : 1,
                         ),
                       ),
-                    )
-                  : camera.segments.isEmpty
-                      ? const Center(
-                          child: Text(
-                            'Chưa có video. Hãy chọn khoảng thời gian để tìm kiếm.',
-                            textAlign: TextAlign.center,
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: isSelected
+                              ? Colors.blue
+                              : Colors.blue.shade100,
+                          child: Icon(
+                            isSelected ? Icons.check : Icons.play_arrow,
+                            color: isSelected ? Colors.white : Colors.blue,
                           ),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 4,
-                          ),
-                          itemCount: camera.segments.length,
-                          itemBuilder: (context, index) {
-                            final segment =
-                                camera.segments[index];
-
-                            final start = DateTime.tryParse(
-                              segment['start_time_local']
-                                      ?.toString() ??
-                                  segment['start_time']
-                                      ?.toString() ??
-                                  '',
-                            );
-
-                            final end = DateTime.tryParse(
-                              segment['end_time_local']
-                                      ?.toString() ??
-                                  segment['end_time']
-                                      ?.toString() ??
-                                  '',
-                            );
-
-                            final fileSize =
-                                segment['file_size'] is num
-                                    ? (segment['file_size'] as num)
-                                        .toDouble()
-                                    : double.tryParse(
-                                          segment['file_size']
-                                                  ?.toString() ??
-                                              '0',
-                                        ) ??
-                                        0;
-
-                            final isSelected =
-                                _selectedSegment == segment;
-
-                            return Card(
-                              margin: const EdgeInsets.only(
-                                bottom: 8,
-                              ),
-                              color: isSelected
-                                  ? Colors.blue.shade50
-                                  : Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.circular(12),
-                                side: BorderSide(
-                                  color: isSelected
-                                      ? Colors.blue
-                                      : Colors.grey.shade200,
-                                  width: isSelected ? 1.5 : 1,
-                                ),
-                              ),
-                              child: ListTile(
-                                leading: CircleAvatar(
-                                  backgroundColor: isSelected
-                                      ? Colors.blue
-                                      : Colors.blue.shade100,
-                                  child: Icon(
-                                    isSelected
-                                        ? Icons.check
-                                        : Icons.play_arrow,
-                                    color: isSelected
-                                        ? Colors.white
-                                        : Colors.blue,
-                                  ),
-                                ),
-
-                                title: Text(
-                                  start != null && end != null
-                                      ? '${_formatDateTime(start.toUtc().add(const Duration(hours: 7)))} - '
-                                          '${_formatDateTime(end.toUtc().add(const Duration(hours: 7)))}'
-                                      : 'Đoạn video ${index + 1}',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                    color: isSelected
-                                        ? Colors.blue.shade800
-                                        : Colors.black87,
-                                  ),
-                                ),
-
-                                subtitle: Text(
-                                  'Dung lượng: '
-                                  '${(fileSize / (1024 * 1024)).toStringAsFixed(2)} MB',
-                                  style: TextStyle(
-                                    color: isSelected
-                                        ? Colors.blue.shade700
-                                        : Colors.grey.shade600,
-                                  ),
-                                ),
-
-                                trailing: Icon(
-                                  isSelected
-                                      ? Icons.check_circle
-                                      : Icons.play_circle_outline,
-                                  color: Colors.blue,
-                                  size: 26,
-                                ),
-
-                                onTap: () {
-                                  setState(() {
-                                    _showSearch = false;
-                                    _selectedSegment = segment;
-                                  });
-
-                                  camera.playVideo(segment);
-                                },
-                              ),
-                            );
-                          },
                         ),
+
+                        title: Text(
+                          start != null && end != null
+                              ? '${_formatDateTime(start.toUtc().add(const Duration(hours: 7)))} - '
+                                    '${_formatDateTime(end.toUtc().add(const Duration(hours: 7)))}'
+                              : 'Đoạn video ${index + 1}',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: isSelected
+                                ? Colors.blue.shade800
+                                : Colors.black87,
+                          ),
+                        ),
+
+                        subtitle: Text(
+                          'Dung lượng: '
+                          '${(fileSize / (1024 * 1024)).toStringAsFixed(2)} MB',
+                          style: TextStyle(
+                            color: isSelected
+                                ? Colors.blue.shade700
+                                : Colors.grey.shade600,
+                          ),
+                        ),
+
+                        trailing: Icon(
+                          isSelected
+                              ? Icons.check_circle
+                              : Icons.play_circle_outline,
+                          color: Colors.blue,
+                          size: 26,
+                        ),
+
+                        onTap: () {
+                          setState(() {
+                            _showSearch = false;
+                            _selectedSegment = segment;
+                          });
+
+                          camera.playVideo(segment);
+                        },
+                      ),
+                    );
+                  },
+                ),
         ),
       ],
     );
@@ -2377,20 +2071,14 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 12,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
           color: Colors.grey.shade100,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
           children: [
-            const Icon(
-              Icons.calendar_month,
-              color: Colors.blue,
-            ),
+            const Icon(Icons.calendar_month, color: Colors.blue),
 
             const SizedBox(width: 10),
 
@@ -2400,28 +2088,20 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
-                    ),
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                   ),
 
                   const SizedBox(height: 4),
 
                   Text(
                     _formatDateTime(value),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
             ),
 
-            const Icon(
-              Icons.edit,
-              size: 18,
-            ),
+            const Icon(Icons.edit, size: 18),
           ],
         ),
       ),
@@ -2454,21 +2134,18 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
           const SizedBox(height: 8),
 
           // PROGRESS
-
           VideoProgressIndicator(
             controller,
             allowScrubbing: true,
             padding: const EdgeInsets.symmetric(vertical: 8),
             colors: VideoProgressColors(
               playedColor: Colors.blue,
-              bufferedColor:
-                  Colors.blue.withValues(alpha: 0.25),
+              bufferedColor: Colors.blue.withValues(alpha: 0.25),
               backgroundColor: Colors.grey.shade300,
             ),
           ),
 
           // VIDEO CONTROLS
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
@@ -2500,7 +2177,6 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
           ),
 
           // VIDEO TIME
-
           ValueListenableBuilder<VideoPlayerValue>(
             valueListenable: controller,
             builder: (context, value, child) {
@@ -2523,8 +2199,7 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
               }
 
               return Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(format(value.position)),
                   Text(format(value.duration)),
@@ -2536,7 +2211,6 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
           const SizedBox(height: 12),
 
           // CLOSE VIDEO
-
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
@@ -2554,12 +2228,8 @@ class _CameraScreenViewState extends State<_CameraScreenView> {
               label: const Text('Đóng video'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.red,
-                side: const BorderSide(
-                  color: Colors.red,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                ),
+                side: const BorderSide(color: Colors.red),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),

@@ -52,6 +52,20 @@ function formatMotion(motion) {
         enabled: Boolean(Number(motion.motion_enabled)),
         hold_seconds: Number(motion.hold_seconds),
         cooldown_seconds: Number(motion.cooldown_seconds),
+        motion_relay: motion.motion_relay
+            ? (
+                typeof motion.motion_relay === 'string'
+                    ? JSON.parse(motion.motion_relay)
+                    : motion.motion_relay
+            )
+            : {},
+        motion_sensors: motion.motion_sensors
+            ? (
+                typeof motion.motion_sensors === 'string'
+                    ? JSON.parse(motion.motion_sensors)
+                    : motion.motion_sensors
+            )
+            : {},
     };
 }
 
@@ -108,7 +122,9 @@ const getMotion = async (req, res, next) => {
                 device_id,
                 motion_enabled,
                 hold_seconds,
-                cooldown_seconds
+                cooldown_seconds,
+                motion_relay,
+                motion_sensors
             FROM motion_configs
             WHERE device_id = ?
             LIMIT 1
@@ -259,7 +275,9 @@ const saveMotion = async (req, res, next) => {
                 device_id,
                 motion_enabled,
                 hold_seconds,
-                cooldown_seconds
+                cooldown_seconds,
+                motion_relay,
+                motion_sensors
             FROM motion_configs
             WHERE device_id = ?
             LIMIT 1

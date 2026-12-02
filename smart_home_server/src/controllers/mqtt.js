@@ -313,22 +313,21 @@ async function motion(req, res) {
             }
 
             const gpioMap = {
-                1: 16,
-                2: 17,
-                3: 25,
-                4: 26,
+                'PIR-SR602-01': 16,
+                'PIR-SR602-02': 17,
+                'PIR-SR602-03': 25,
+                'PIR-SR602-04': 26,
             };
 
             mqttSettings.channels = settings.channels.map((channel) => {
                 const motionConfig = channel.motion || {};
-
                 return {
                     id: channel.id,
                     automation_mode: channel.automation_mode,
                     motion: {
                         sensor_id: motionConfig.sensor_id || null,
                         // GPIO được xác định theo số kênh
-                        gpio: gpioMap[channel.id] ?? null,
+                        gpio: gpioMap[motionConfig.sensor_id] ?? null,
                         configured: true,
                         hold_seconds: Number(
                             motionConfig.hold_seconds ?? 120,
@@ -339,6 +338,45 @@ async function motion(req, res) {
                     },
                 };
             });
+
+            const motionRelay = Object.fromEntries(
+                mqttSettings.channels.map((channel) => [
+                    String(channel.id),
+                    channel.automation_mode === 'motion' ||
+                        channel.automation_mode === 'schedule_motion',
+                ]),
+            );
+            const motionSensors = Object.fromEntries(
+                mqttSettings.channels.map((channel) => [
+                    String(channel.id),
+                    channel.motion.sensor_id,
+                ]),
+            );
+
+            await pool.query(
+                `
+                INSERT INTO motion_configs (
+                    device_id,
+                    hold_seconds,
+                    cooldown_seconds,
+                    motion_relay,
+                    motion_sensors
+                )
+                VALUES (?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    hold_seconds = VALUES(hold_seconds),
+                    cooldown_seconds = VALUES(cooldown_seconds),
+                    motion_relay = VALUES(motion_relay),
+                    motion_sensors = VALUES(motion_sensors)
+                `,
+                [
+                    deviceId,
+                    mqttSettings.channels[0]?.motion.hold_seconds ?? 30,
+                    mqttSettings.channels[0]?.motion.cooldown_seconds ?? 30,
+                    JSON.stringify(motionRelay),
+                    JSON.stringify(motionSensors),
+                ],
+            );
         } else {
             return res.status(400).json({
                 message: 'Motion is not supported for this device type',

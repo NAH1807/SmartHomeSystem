@@ -98,6 +98,8 @@ CREATE TABLE IF NOT EXISTS motion_configs (
     motion_enabled TINYINT(1) NOT NULL DEFAULT 1,
     hold_seconds INT UNSIGNED NOT NULL DEFAULT 30,
     cooldown_seconds INT UNSIGNED NOT NULL DEFAULT 30,
+    motion_relay JSON DEFAULT NULL,
+    motion_sensors JSON DEFAULT NULL,
     CONSTRAINT fk_motion_configs_device
         FOREIGN KEY (device_id)
         REFERENCES devices(id)
