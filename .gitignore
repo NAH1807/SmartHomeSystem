@@ -6,6 +6,8 @@ smart_home_app/.dart_tool/
 smart_home_app/.flutter-plugins
 smart_home_app/.flutter-plugins-dependencies
 smart_home_app/.packages
+smart_home_app/android/.gradle/
+smart_home_app/android/app/build/
 smart_home_app/build/
 smart_home_app/.pub-cache/
 smart_home_app/coverage/

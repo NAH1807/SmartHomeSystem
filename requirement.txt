@@ -1,36 +1,23 @@
+# Smart Home System dependencies
+# Run the commands below from the repository root. This is a command guide,
+# not a pip requirements file: the project uses npm and Flutter/Dart.
 
-SMART HOME SYSTEM - DEPENDENCIES
+# Backend (installs exact locked Node.js dependencies from package-lock.json)
+cd smart_home_server
+npm ci
 
-1. NODE.JS BACKEND
-// Cài đặt bằng terminal
-npm install
-        bcrypt
-        cors
-        dotenv
-        express
-        jsonwebtoken
-        mariadb
-        mqtt
-        nodemailer
-        nodemon
-
-2. FLUTTER MOBILE APPLICATION
-// Cài đặt bằng terminal
+# Flutter application (fetch packages declared in pubspec.yaml)
+cd ../smart_home_app
 flutter pub get
-        cupertino_icons
-        http
-        provider
-        flutter_inappwebview
-        video_player
-        flutter_secure_storage
-        flutter_test
-        flutter_lints
 
-3. DEVELOPMENT ENVIRONMENT
-Cài đặt:
-        Node.js
-        npm
-        Flutter SDK
-        Dart SDK
-        MariaDB
-        MQTT Broker
+# Required services/tools (install separately using your OS package manager):
+# Node.js 24.x LTS with npm 11.x
+# Flutter SDK stable with Dart SDK 3.13+
+# MariaDB Server 10.6+
+# An MQTT broker accessible to the backend
+#
+# Initialize the database from the repository root, after installing and
+# starting MariaDB:
+# mariadb -u root -p < smart_home_server/database.sql
+#
+# Configure smart_home_server/.env from .env.example before starting the server.
