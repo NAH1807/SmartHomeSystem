@@ -11,20 +11,58 @@ Các phiên bản dưới đây phù hợp với cấu hình hiện tại của 
 | Node.js | 24.x LTS | Môi trường chạy backend JavaScript |
 | npm | 11.x | Cài đặt và quản lý package Node.js |
 | Flutter SDK | Bản ổn định có Dart 3.13 trở lên | Phát triển và chạy ứng dụng di động |
-| Dart SDK | 3.13 trở lên | Ngôn ngữ của ứng dụng Flutter |
+| Dart SDK | 3.13 trở lên (theo `pubspec.yaml`) | Ngôn ngữ của ứng dụng Flutter |
 | MariaDB Server | 10.6 trở lên | Lưu tài khoản, thiết bị và cấu hình |
 | MQTT broker | MQTT 3.1.1/5 tương thích với cấu hình broker | Trao đổi thông điệp với thiết bị IoT |
 
 ### Package chính
 
-- **Backend:** Express 5 (`^5.1.0`) cung cấp REST API; MariaDB driver (`^3.4.5`) kết nối cơ sở dữ liệu; MQTT.js (`^5.14.0`) giao tiếp broker; JWT (`^9.0.3`) xác thực; bcrypt (`^6.0.0`) băm mật khẩu; Nodemailer (`^10.6.1`) gửi email; dotenv (`^16.6.1`) nạp cấu hình; CORS (`^2.8.5`) xử lý truy cập khác nguồn; Nodemon (`^3.1.10`) tự khởi động lại server khi phát triển.
-- **Ứng dụng:** Flutter packages gồm `http` (`^1.6.0`) gọi API, `provider` (`^6.1.5+1`) quản lý trạng thái, `flutter_inappwebview` (`^6.1.5`) hiển thị nội dung web, `video_player` (`^2.14.1`) phát video, `flutter_secure_storage` (`^11.2.0`) lưu token an toàn và `cupertino_icons` (`^1.0.8`) cung cấp biểu tượng. Công cụ phát triển gồm `flutter_test` và `flutter_lints` (`^6.0.0`).
+- **Backend:**
+  - Express 5 `version 5.1.0` cung cấp REST API.
+  - MariaDB driver `version 3.4.5` kết nối cơ sở dữ liệu.
+  - MQTT.js `version 5.14.0` giao tiếp broker.
+  - JWT `version 9.0.3` xác thực.
+  - bcrypt `version 6.0.0` mã hóa mật khẩu.
+  - Nodemailer `version 10.6.1` gửi email.
+  - dotenv `version 16.6.1` nạp cấu hình.
+  - CORS `version 2.8.5` xử lý truy cập khác nguồn.
+  - Nodemon `version 3.1.10` tự khởi động lại server khi phát triển.
+- **Ứng dụng:**
+  - `http` `version 1.6.0` gọi API.
+  - `provider` `version 6.1.5+1` quản lý trạng thái.
+  - `flutter_inappwebview` `version 6.1.5` hiển thị nội dung web.
+  - `video_player` `version 2.14.1` phát video.
+  - `flutter_secure_storage` `version 11.2.0` lưu token an toàn.
+  - `cupertino_icons` `version 1.0.8` cung cấp biểu tượng.
+  - Công cụ phát triển: `flutter_test` và `flutter_lints` `version 6.0.0`.
 
 ## Yêu cầu trước khi chạy
-
+- Tạo dự án Flutter app (Xem hướng dẫn).
 - Cài các công cụ và phiên bản khuyến nghị ở trên. Kiểm tra cài đặt bằng `node --version`, `npm --version`, `flutter --version` và `dart --version`.
-- Khởi động MariaDB và một MQTT broker có thể truy cập được từ server.
-- Trong Android Emulator, địa chỉ `10.0.2.2` trỏ về máy phát triển. API URL hiện được app đặt là `http://10.0.2.2:3000/api`.
+- Khởi động MariaDB và MQTT broker có thể truy cập được từ server.
+- Trong Android Emulator, địa chỉ `10.0.2.2` trỏ về máy phát triển.
+
+### Tạo project Flutter
+
+Nếu muốn tạo một project Flutter riêng từ mã nguồn mobile hiện có, mở PowerShell tại thư mục gốc repository và tạo bộ khung Android. Cần đặt tên project là `smart_home_app` vì các tệp Dart đang import mã nội bộ bằng tiền tố `package:smart_home_app/...`:
+
+```powershell
+flutter create --platforms android --project-name smart_home_app smart_home_mobile
+```
+
+Sao chép mã nguồn và các tệp cấu hình cần thiết từ app hiện tại vào project mới:
+
+```powershell
+Copy-Item .\smart_home_app\lib .\smart_home_mobile\ -Recurse -Force
+Copy-Item .\smart_home_app\pubspec.yaml .\smart_home_mobile\ -Force
+Copy-Item .\smart_home_app\pubspec.lock .\smart_home_mobile\ -Force
+Copy-Item .\smart_home_app\analysis_options.yaml .\smart_home_mobile\ -Force
+Copy-Item .\smart_home_app\android\app\src\main\AndroidManifest.xml .\smart_home_mobile\android\app\src\main\AndroidManifest.xml -Force
+```
+
+Tệp manifest được sao chép để giữ cấu hình cho phép app truy cập HTTP trong môi trường phát triển.
+
+Project này được tạo cho Android. Để chạy trên iOS, cần tạo và cấu hình nền tảng iOS trên macOS. 
 
 ## Chạy dự án
 
@@ -36,8 +74,6 @@ Tạo database và các bảng bằng script có sẵn:
 mariadb -u root -p < smart_home_server/database.sql
 ```
 
-Lệnh này tạo database `smart_home`. Có thể chạy script bằng một công cụ quản trị MariaDB nếu không dùng CLI.
-
 ### 2. Cấu hình và chạy backend
 
 Mở terminal tại thư mục server:
@@ -46,13 +82,15 @@ Mở terminal tại thư mục server:
 cd smart_home_server
 ```
 
-Tạo file cấu hình cục bộ từ mẫu rồi điền thông tin MariaDB, MQTT, xác thực và email:
+Tạo file .env cấu hình các thông tin MariaDB, MQTT, xác thực và email theo mẫu file env.example.
+
+Lệnh khởi tạo server:
 
 ```bash
-Copy-Item .env.example .env
+npm init -y
+npm install express mariadb cors dotenv
+npm install --save-dev nodemon 
 ```
-
-Trong `.env`, đặt `PORT` thành `3000` (hoặc cổng mong muốn), và điền `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `MQTT_HOST`, `MQTT_PORT`, `MQTT_USERNAME`, `MQTT_PASSWORD` cùng `JWT_SECRET` để ký token. Đặt `DB_NAME=smart_home` nếu đã dùng script SQL phía trên. Để dùng chức năng gửi mã OTP qua email, cấu hình thêm `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` và `SMTP_FROM` (tùy chọn).
 
 Cài dependency từ lockfile và chạy server ở chế độ phát triển:
 
@@ -73,8 +111,6 @@ flutter pub get
 flutter run
 ```
 
-Chọn Android Emulator làm thiết bị chạy trong Flutter. Ứng dụng hiện gọi API qua `http://10.0.2.2:3000/api`, vì vậy cần bảo đảm emulator truy cập được server ở cổng `3000`. Để chạy trên thiết bị thật hoặc nền tảng khác, địa chỉ API cần trỏ tới địa chỉ mà thiết bị đó truy cập được.
-
 ## Cài dependency nhanh
 
-Các lệnh cài package nằm trong [requirement.txt](requirement.txt). Backend và ứng dụng có bộ quản lý dependency riêng; không dùng `pip` cho dự án này.
+Các lệnh cài package nằm trong [requirement.txt](requirement.txt). Backend và ứng dụng có bộ quản lý dependency riêng.
