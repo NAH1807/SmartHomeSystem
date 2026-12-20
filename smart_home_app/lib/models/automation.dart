@@ -147,6 +147,7 @@ class Automation {
         .toList()
       ..sort((a, b) => a.channel.compareTo(b.channel));
   }
+
 }
 
 class RelayAutomationChannel {

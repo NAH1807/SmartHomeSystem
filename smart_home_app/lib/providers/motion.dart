@@ -137,8 +137,8 @@ class MotionProvider extends ChangeNotifier {
   Future<Map<String, dynamic>> motionRelay({
     required int deviceId,
     required String deviceName,
-    required Map<int,String> sensorId,
-    required String motionMode,
+    required Map<int, String> sensorId,
+    required Map<int, String> motionModes,
     required int holdTime,
     required int cooldownTime,
   }) async {
@@ -152,12 +152,11 @@ class MotionProvider extends ChangeNotifier {
         deviceId: deviceId,
         deviceName: deviceName,
         sensorId: sensorId,
-        motionMode: motionMode,
+        motionModes: motionModes,
         holdTime: holdTime,
         cooldownTime: cooldownTime,
       );
 
-      // Backend xác nhận lưu thành công.
       return response;
     } catch (e) {
       _error = _cleanError(e);
