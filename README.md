@@ -87,7 +87,7 @@
           "mqtt_broker": { "host": null, "port": null }
         },
         "camera_streams": {
-          "ESP32-CAM-01": "http://192.168.1.252:81/stream"
+          "ESP32-CAM-01": "http://<IP_Address>/stream"
         }
       }
 
