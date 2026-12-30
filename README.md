@@ -529,4 +529,4 @@
 
   - Cài dependency nhanh
 
-  Các lệnh cài package nằm trong [requirement.txt](requirement.txt). Backend và ứng dụng có bộ quản lý dependency riêng.
+  Các lệnh cài package nằm trong [mobile_app/requirement.txt](requirement.txt). Backend và ứng dụng có bộ quản lý dependency riêng.
