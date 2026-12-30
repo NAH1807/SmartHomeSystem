@@ -473,19 +473,19 @@
   flutter create --platforms android --project-name smart_home_app smart_home_mobile
   ```
 
-    Sao chép mã nguồn và các tệp cấu hình cần thiết từ app hiện tại vào project mới:
+  Sao chép mã nguồn và các tệp cấu hình cần thiết từ app hiện tại vào project mới:
 
-    ```powershell
-    Copy-Item .\smart_home_app\lib .\smart_home_mobile\ -Recurse -Force
-    Copy-Item .\smart_home_app\pubspec.yaml .\smart_home_mobile\ -Force
-    Copy-Item .\smart_home_app\pubspec.lock .\smart_home_mobile\ -Force
-    Copy-Item .\smart_home_app\analysis_options.yaml .\smart_home_mobile\ -Force
-    Copy-Item .\smart_home_app\android\app\src\main\AndroidManifest.xml .\smart_home_mobile\android\app\src\main\AndroidManifest.xml -Force
-    ```
+  ```powershell
+  Copy-Item .\smart_home_app\lib .\smart_home_mobile\ -Recurse -Force
+  Copy-Item .\smart_home_app\pubspec.yaml .\smart_home_mobile\ -Force
+  Copy-Item .\smart_home_app\pubspec.lock .\smart_home_mobile\ -Force
+  Copy-Item .\smart_home_app\analysis_options.yaml .\smart_home_mobile\ -Force
+  Copy-Item .\smart_home_app\android\app\src\main\AndroidManifest.xml .\smart_home_mobile\android\app\src\main\AndroidManifest.xml -Force
+  ```
 
-    Tệp manifest được sao chép để giữ cấu hình cho phép app truy cập HTTP trong môi trường phát triển.
+  Tệp manifest được sao chép để giữ cấu hình cho phép app truy cập HTTP trong môi trường phát triển.
 
-    Project này được tạo cho Android. Để chạy trên iOS, cần tạo và cấu hình nền tảng iOS trên macOS.
+  Project này được tạo cho Android. Để chạy trên iOS, cần tạo và cấu hình nền tảng iOS trên macOS.
 ### 4. Chạy dự án
 ### 4.1 Chuẩn bị cơ sở dữ liệu
   Tạo database và các bảng bằng script có sẵn:
