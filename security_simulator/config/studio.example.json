@@ -1,0 +1,5 @@
+{
+  "launcher": "servers.launch.json",
+  "state_path": "security_simulator/state/sessions.sqlite3",
+  "poll_seconds": 1
+}

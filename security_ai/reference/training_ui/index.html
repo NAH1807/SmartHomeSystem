@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Training Studio · Smart Home AI</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">AI</span><div>Training Studio<span>Smart Home AI Security</span></div></div>
+    <nav aria-label="Màn hình">
+      <button type="button" id="nav-train" aria-current="page">Huấn luyện</button>
+      <button type="button" id="nav-report">Báo cáo</button>
+    </nav>
+    <section class="history" aria-labelledby="history-title">
+      <h2 id="history-title">Lịch sử chạy</h2>
+      <div id="history-list" class="history-list"><p>Chưa có lượt chạy.</p></div>
+    </section>
+    <div class="sidebar-footer"><span class="dot"></span> Chạy trên máy này</div>
+  </aside>
+
+  <main>
+    <section id="train-view">
+      <header class="heading">
+        <div><h1>Huấn luyện XGBoost</h1><p>Chọn dataset, dò siêu tham số và đánh giá model.</p></div>
+      </header>
+      <div id="datasets" class="dataset-grid" role="group" aria-label="Dataset">
+        <button class="dataset" type="button" data-preset="cic" aria-pressed="true"><strong>CICIoT2023 · 36 đặc trưng</strong><span>Benign, DoS, DDoS</span></button>
+        <button class="dataset" type="button" data-preset="cic-34" aria-pressed="false"><strong>CICIoT2023 · 34 đặc trưng</strong><span>Bỏ HTTPS và Tot size</span></button>
+        <button class="dataset" type="button" data-preset="mqtt-full" aria-pressed="false"><strong>MQTT 5 giây</strong><span>Benign, DoS, DDoS theo cửa sổ</span></button>
+      </div>
+
+      <div class="workspace">
+        <form id="train-form" class="card">
+          <div class="card-head">
+            <h2>Cấu hình</h2>
+            <button type="button" id="reset" class="text-button">Khôi phục mẫu</button>
+          </div>
+          <label class="stack" id="mqtt-variant-field" hidden>Phiên bản MQTT
+            <select id="mqtt-variant">
+              <option value="mqtt-full">Đầy đủ</option>
+              <option value="mqtt-balanced">Cân bằng</option>
+            </select>
+          </label>
+          <label class="stack">Thư mục dataset đã chia tập<input id="dataset-path" required spellcheck="false" autocomplete="off"></label>
+          <fieldset>
+            <legend>Chiến lược huấn luyện</legend>
+            <div class="fields" id="fit-fields"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Tham số XGBoost</legend>
+            <div class="fields" id="xgb-fields"></div>
+          </fieldset>
+          <details id="search-range">
+            <summary>Dải giá trị dò tự động</summary>
+            <p class="muted">Mỗi dải là một mảng JSON, ví dụ [3, 5, 7]. Các giá trị này được thử thay cho giá trị trong biểu mẫu.</p>
+            <div class="fields" id="range-fields"></div>
+          </details>
+          <details id="advanced">
+            <summary>Cấu hình nâng cao</summary>
+            <p class="muted">Sửa trực tiếp JSON để thêm tham số XGBoost, cấu hình lấy mẫu, trọng số lớp và dải giá trị cần dò.</p>
+            <label class="stack">JSON cấu hình<textarea id="config-json" rows="15" spellcheck="false"></textarea></label>
+          </details>
+          <p id="form-error" class="error" role="alert" hidden></p>
+          <div class="actions">
+            <button type="button" class="button secondary" id="check-plan" disabled>Xem kế hoạch</button>
+            <button type="submit" class="button primary" id="start" disabled>Bắt đầu train</button>
+          </div>
+        </form>
+
+        <div class="monitor">
+          <section class="card monitor-card">
+            <div class="card-head">
+              <h2>Tiến độ</h2>
+              <span class="status" id="run-status" role="status">Sẵn sàng</span>
+            </div>
+            <div id="run-name" class="muted">Chưa chọn lượt chạy.</div>
+            <div class="progress-info" id="progress-info" hidden>
+              <span id="progress-label"></span>
+              <progress id="trial-progress" aria-label="Tiến độ dò tham số" value="0" max="1"></progress>
+            </div>
+            <pre id="run-log" tabindex="0" aria-label="Nhật ký huấn luyện">Nhật ký sẽ hiển thị khi bắt đầu train.</pre>
+            <div class="monitor-actions">
+              <button type="button" id="stop" class="button danger" hidden>Dừng train</button>
+              <button type="button" id="open-report" class="button secondary" hidden>Xem báo cáo</button>
+            </div>
+          </section>
+          <section class="card" id="plan-panel" hidden>
+            <div class="card-head"><h2>Kế hoạch</h2><span class="muted" id="plan-trials"></span></div>
+            <div id="plan-table"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="report-view" hidden>
+      <header class="heading">
+        <div><h1>Báo cáo đánh giá</h1><p id="report-subtitle">Xem chỉ số, cấu hình thắng và kết quả từng trial.</p></div>
+        <div class="report-actions" id="report-actions" hidden>
+          <a class="button secondary" id="download-report" download>Tải báo cáo JSON</a>
+          <a class="button primary" id="download-model" download>Tải model</a>
+        </div>
+      </header>
+      <div id="report-message" class="card" role="status">Chọn một lượt đã chạy xong trong lịch sử.</div>
+      <div id="report-content" hidden>
+        <div class="report-toolbar">
+          <label>Chọn tập <select id="report-split"><option value="test">Test</option><option value="validation">Validation</option></select></label>
+          <button type="button" id="reuse-config" class="text-button">Dùng lại cấu hình</button>
+        </div>
+        <div id="report-metrics" class="metric-grid"></div>
+        <section id="binary-report" class="card binary-report" hidden>
+          <div class="card-head"><h2>Phát hiện Normal / Attack</h2></div>
+          <p class="muted">Gộp các nhãn tấn công thành Attack. Nhầm DoS với DDoS vẫn được tính là phát hiện đúng.</p>
+          <div id="binary-metrics" class="metric-grid"></div>
+        </section>
+        <div class="report-grid">
+          <section class="card">
+            <div class="card-head"><h2>Ma trận nhầm lẫn</h2></div>
+            <p class="muted">Hàng là nhãn thật, cột là nhãn dự đoán.</p>
+            <div id="confusion"></div>
+          </section>
+          <section class="card">
+            <div class="card-head"><h2>Chỉ số theo lớp</h2></div>
+            <div id="per-class"></div>
+          </section>
+        </div>
+        <section class="card report-section">
+          <details><summary>Kết quả theo kịch bản</summary><div id="scenarios"></div></details>
+        </section>
+        <section class="card report-section">
+          <div class="card-head"><h2>Dò siêu tham số</h2><a class="text-button" id="download-tuning" download>Tải chi tiết trial</a></div>
+          <div id="trial-table"></div>
+          <div class="trial-details">
+            <label>Chi tiết trial <select id="trial-select"></select></label>
+            <p id="trial-selection" class="muted"></p>
+            <pre id="trial-params" tabindex="0" aria-label="Cấu hình trial"></pre>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "ffmpeg_path": "ffmpeg",
+  "ffprobe_path": "ffprobe",
+  "segment_seconds": 300,
+  "min_complete_ratio": 0.95,
+  "storage_dir": "E:\DACNTT\SmartHome_MQTT\Appdemo\SmartHome_MQTT\recording_service\storage",
+  "metadata_db": "footage.sqlite3",
+  "max_storage_gib": 1.0,
+  "cleanup_target_gib": 0.95,
+  "cleanup_enabled": true,
+  "retry_initial_seconds": 2,
+  "retry_max_seconds": 60,
+  "cameras": [
+    {
+      "camera_id": "ESP32-CAM-01",
+      "enabled": true
+    }
+  ]
+}

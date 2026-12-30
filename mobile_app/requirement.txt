@@ -1,0 +1,10 @@
+# Hướng dẫn cài đặt thư viện cho Smart Home System
+# Chạy các lệnh bên dưới từ thư mục gốc của dự án.
+
+# Backend: cài các phiên bản package được khóa trong package-lock.json
+cd ../smart_home_server
+npm ci
+
+# Ứng dụng Flutter: tải các package được khai báo trong pubspec.yaml
+cd ../smart_home_app
+flutter pub get

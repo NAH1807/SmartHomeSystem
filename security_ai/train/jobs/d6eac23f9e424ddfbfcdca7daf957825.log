@@ -1,0 +1,7 @@
+dataset cic38-three-class-1 [8d1e61fb3d551633]: TRAIN=1,810,578, VALIDATION=387,981, TEST=387,981
+fit XGBOOST: train 1,810,578/1,810,578; validation 387,981/387,981
+completed XGBOOST 6300589c1b7a46c1949b967814859bf3
+best validation run: 6300589c1b7a46c1949b967814859bf3
+auto test started for validation winner 6300589c1b7a46c1949b967814859bf3
+sealed TEST rows=387,981
+{"runs": ["6300589c1b7a46c1949b967814859bf3"], "best_validation_run": "6300589c1b7a46c1949b967814859bf3", "selection_uses": "VALIDATION_ONLY", "automatic_test": {"run_id": "6300589c1b7a46c1949b967814859bf3", "status": "TEST_COMPLETE"}}

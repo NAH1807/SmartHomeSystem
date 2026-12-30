@@ -1,0 +1,320 @@
+"""Loopback-only interface for the Phase 2 XGBoost trainer."""
+
+import argparse
+from datetime import datetime
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from threading import Lock, Thread
+from uuid import uuid4
+import webbrowser
+
+from ..phase1_config import external
+
+
+PACKAGE = Path(__file__).resolve().parents[1]
+ASSETS = PACKAGE / "training_ui"
+DEFAULT_RUNS_DIR = PACKAGE.parents[2] / "smarthome-ai-training-runs"
+PRESETS = {
+    "cic": ("CICIoT2023 · DoS/DDoS", "train_local_cic.example.json"),
+    "cic-34": ("CICIoT2023 · 34 đặc trưng", "train_local_cic.example.json"),
+    "mqtt-balanced": ("MQTT 5 giây · Cân bằng", "train_local_mqtt.example.json"),
+    "mqtt-full": ("MQTT 5 giây · Đầy đủ", "train_local_mqtt.example.json"),
+}
+MQTT_WINDOW_PRESETS = {"mqtt-balanced": "balanced_normalized", "mqtt-full": "full_normalized"}
+STATIC = {
+    "/": ("index.html", "text/html; charset=utf-8"),
+    "/app.css": ("app.css", "text/css; charset=utf-8"),
+    "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+}
+ARTIFACTS = {"evaluation.json", "tuning.json", "config.resolved.json", "registry.json", "model.ubj"}
+RUN_ID = re.compile(r"[0-9a-f]{32}")
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
+
+
+def trainer(config, plan=False):
+    command = [sys.executable, "-u", "-B", "-m", "security_ai_v2.phase2.train_local_xgboost",
+               "--config", str(config)]
+    if plan:
+        command.append("--plan")
+    return command
+
+
+def trainer_environment():
+    return {**os.environ, "PYTHONIOENCODING": "utf-8"}
+
+
+class Studio:
+    def __init__(self, root):
+        self.root = root
+        self.lock = Lock()
+        self.active = None
+        self.cancelled = False
+        self.worker = None
+
+    def presets(self):
+        result = {}
+        for key, (name, filename) in PRESETS.items():
+            config_path = PACKAGE / "config" / filename
+            config = read_json(config_path)
+            config.pop("output")
+            if key in MQTT_WINDOW_PRESETS:
+                config["dataset"]["path"] = (
+                    "../../../../smarthome-ai-mqtt-all-pcap-csv-v6/" + MQTT_WINDOW_PRESETS[key]
+                )
+            elif key == "cic-34":
+                config["dataset"]["path"] = "../../../../smarthome-ai-ciciot-dos-ddos-34-v1"
+            config["dataset"]["path"] = str(
+                (config_path.parent / os.path.expandvars(config["dataset"]["path"])).resolve()
+            )
+            result[key] = {"name": name, "config": config}
+        return result
+
+    def prepare(self, request, output):
+        key, config = request["preset"], request["config"]
+        if key not in PRESETS:
+            raise ValueError("Chọn một dataset có trong danh sách.")
+        kind = "mqtt" if key in MQTT_WINDOW_PRESETS else "cic"
+        path = Path(os.path.expandvars(config["dataset"]["path"].strip())).expanduser()
+        if not path.is_absolute() or not path.is_dir():
+            raise ValueError("Đường dẫn dataset phải là thư mục tuyệt đối đã chuẩn bị.")
+        archive = path.resolve(strict=True)
+        if kind == "mqtt":
+            if archive.name != MQTT_WINDOW_PRESETS[key]:
+                raise ValueError(f"Chọn đúng thư mục {MQTT_WINDOW_PRESETS[key]} cho cấu hình này.")
+            if read_json(archive.parent / "split_manifest.json")["branch"] != "mqtt_application_csv_windows":
+                raise ValueError(f"Thư mục đã chọn không thuộc nhánh {PRESETS[key][0]}.")
+        elif key == "cic-34":
+            from .prepare_cic_34 import DROPPED_FIELDS, VARIANT
+
+            manifest = read_json(archive / "manifest.json")
+            fields = manifest.get("benchmark_predictors", [])
+            if (manifest.get("variant") != VARIANT or len(set(fields)) != 34
+                    or set(fields).intersection(DROPPED_FIELDS)):
+                raise ValueError("Tab CIC 34 yêu cầu bộ dữ liệu đã loại HTTPS và Tot size.")
+        return {**config, "dataset": {"kind": kind, "path": str(archive)}, "output": str(output)}
+
+    def plan(self, request):
+        with TemporaryDirectory(prefix="training-plan-") as directory:
+            base = Path(directory)
+            config = base / "config.json"
+            write_json(config, self.prepare(request, base / "output"))
+            completed = subprocess.run(trainer(config, plan=True), cwd=PACKAGE.parent,
+                                       env=trainer_environment(), capture_output=True,
+                                       encoding="utf-8", errors="replace", timeout=60)
+        if completed.returncode:
+            raise ValueError(completed.stderr.strip() or "Không đọc được kế hoạch huấn luyện.")
+        return json.loads(completed.stdout)
+
+    def start(self, request):
+        with self.lock:
+            if self.active is not None:
+                raise RuntimeError("Đang có một lượt huấn luyện.")
+            run_id = uuid4().hex
+            folder = self.root / run_id
+            config = self.prepare(request, folder / "output")
+            folder.mkdir(parents=True)
+            write_json(folder / "input.json", config)
+            meta = {"id": run_id, "dataset": PRESETS[request["preset"]][0],
+                    "preset": request["preset"], "started": datetime.now().astimezone().isoformat(),
+                    "state": "running"}
+            write_json(folder / "run.json", meta)
+            try:
+                with (folder / "console.log").open("wb") as log_file:
+                    process = subprocess.Popen(trainer(folder / "input.json"), cwd=PACKAGE.parent,
+                                               env=trainer_environment(), stdout=log_file,
+                                               stderr=subprocess.STDOUT)
+            except OSError:
+                write_json(folder / "run.json", {**meta, "state": "failed"})
+                raise
+            self.active = (run_id, process)
+            self.cancelled = False
+            self.worker = Thread(target=self.finish, args=(folder, process, meta), daemon=True)
+            self.worker.start()
+            return meta
+
+    def finish(self, folder, process, meta):
+        code = process.wait()
+        with self.lock:
+            state = "stopped" if self.cancelled else "completed" if code == 0 else "failed"
+            try:
+                pending = folder / "run.tmp"
+                write_json(pending, {**meta, "state": state, "exit_code": code})
+                pending.replace(folder / "run.json")
+            finally:
+                self.active = None
+
+    def stop(self, run_id):
+        with self.lock:
+            if self.active is None or self.active[0] != run_id or self.active[1].poll() is not None:
+                raise RuntimeError("Lượt huấn luyện đã kết thúc.")
+            self.active[1].terminate()
+            self.cancelled = True
+
+    def close(self):
+        with self.lock:
+            if self.active is not None and self.active[1].poll() is None:
+                self.active[1].terminate()
+                self.cancelled = True
+            worker = self.worker
+        if worker is not None:
+            worker.join(timeout=3)
+
+    def summary(self, folder):
+        meta = read_json(folder / "run.json")
+        if meta["state"] == "running" and (self.active is None or self.active[0] != folder.name):
+            meta["state"] = "interrupted"
+        return {**meta, "has_report": (folder / "output" / "registry.json").is_file()}
+
+    def history(self):
+        with self.lock:
+            if not self.root.exists():
+                return []
+            runs = [self.summary(folder) for folder in self.root.iterdir()
+                    if RUN_ID.fullmatch(folder.name) and (folder / "run.json").is_file()]
+        return sorted(runs, key=lambda run: run["started"], reverse=True)
+
+    def status(self, folder):
+        with self.lock:
+            status = self.summary(folder)
+        log = folder / "console.log"
+        if log.is_file():
+            with log.open("rb") as stream:
+                stream.seek(max(0, log.stat().st_size - 24_000))
+                status["log"] = stream.read().decode("utf-8", errors="replace")
+        else:
+            status["log"] = ""
+        return status
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, content, mime, status=HTTPStatus.OK, *, attachment=None):
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+        if attachment:
+            self.send_header("Content-Disposition", f'attachment; filename="{attachment}"')
+        self.end_headers()
+        self.wfile.write(content)
+
+    def json_reply(self, data, status=HTTPStatus.OK):
+        self.reply(json.dumps(data, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8", status)
+
+    def is_local(self):
+        return self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
+
+    def do_GET(self):
+        if not self.is_local():
+            self.json_reply({"error": "Host không hợp lệ."}, HTTPStatus.FORBIDDEN)
+            return
+        studio = self.server.studio
+        pieces = self.path.split("/")
+        try:
+            page = self.path.partition("?")[0]
+            if page in STATIC:
+                filename, mime = STATIC[page]
+                self.reply((ASSETS / filename).read_bytes(), mime)
+                return
+            if self.path == "/api/presets":
+                self.json_reply(studio.presets())
+                return
+            if self.path == "/api/runs":
+                self.json_reply(studio.history())
+                return
+            if len(pieces) >= 4 and pieces[:3] == ["", "api", "runs"] and RUN_ID.fullmatch(pieces[3]):
+                folder = studio.root / pieces[3]
+                if len(pieces) == 4:
+                    self.json_reply(studio.status(folder))
+                    return
+                if len(pieces) == 5 and pieces[4] == "config":
+                    self.json_reply(read_json(folder / "input.json"))
+                    return
+                if len(pieces) == 5 and pieces[4] == "report" and studio.summary(folder)["has_report"]:
+                    self.json_reply({name: read_json(folder / "output" / f"{name}.json")
+                                     for name in ("evaluation", "tuning")})
+                    return
+                if len(pieces) == 6 and pieces[4] == "download" and pieces[5] in ARTIFACTS:
+                    artifact = pieces[5]
+                    self.reply((folder / "output" / artifact).read_bytes(), "application/octet-stream",
+                               attachment=artifact)
+                    return
+        except (FileNotFoundError, json.JSONDecodeError):
+            pass
+        self.json_reply({"error": "Không tìm thấy dữ liệu."}, HTTPStatus.NOT_FOUND)
+
+    def do_POST(self):
+        local_origin = f"http://127.0.0.1:{self.server.server_port}"
+        if not self.is_local() or self.headers.get("Origin") != local_origin:
+            self.json_reply({"error": "Yêu cầu phải đến từ giao diện local."}, HTTPStatus.FORBIDDEN)
+            return
+        if self.headers.get_content_type() != "application/json":
+            self.json_reply({"error": "Yêu cầu JSON."}, HTTPStatus.UNSUPPORTED_MEDIA_TYPE)
+            return
+        studio = self.server.studio
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            if not 1 <= size <= 512_000:
+                raise ValueError("Kích thước cấu hình không hợp lệ.")
+            data = json.loads(self.rfile.read(size))
+            if self.path == "/api/plan":
+                self.json_reply(studio.plan(data))
+            elif self.path == "/api/runs":
+                self.json_reply(studio.start(data), HTTPStatus.CREATED)
+            elif self.path == "/api/stop" and RUN_ID.fullmatch(data["id"]):
+                studio.stop(data["id"])
+                self.json_reply({"stopping": True})
+            else:
+                self.json_reply({"error": "Yêu cầu không hợp lệ."}, HTTPStatus.NOT_FOUND)
+        except RuntimeError as exc:
+            self.json_reply({"error": str(exc)}, HTTPStatus.CONFLICT)
+        except (ValueError, KeyError, AttributeError, TypeError, OSError, subprocess.TimeoutExpired) as exc:
+            self.json_reply({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+
+    def log_message(self, format, *args):
+        pass
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--runs-dir", type=Path, default=DEFAULT_RUNS_DIR)
+    args = parser.parse_args()
+    studio = Studio(external(args.runs_dir))
+    try:
+        studio.root.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix=".write-check-", dir=studio.root):
+            pass
+    except OSError as exc:
+        parser.error(f"Cannot write to the runs directory {studio.root}: {exc}")
+    with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
+        server.studio = studio
+        url = f"http://127.0.0.1:{server.server_port}/"
+        print(f"Training Studio: {url}\nKết quả: {studio.root}", flush=True)
+        if not args.no_browser:
+            Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            studio.close()
+
+
+if __name__ == "__main__":
+    main()

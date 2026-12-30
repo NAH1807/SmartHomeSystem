@@ -1,0 +1,11 @@
+{
+  "runs": [
+    "6300589c1b7a46c1949b967814859bf3"
+  ],
+  "best_validation_run": "6300589c1b7a46c1949b967814859bf3",
+  "selection_uses": "VALIDATION_ONLY",
+  "automatic_test": {
+    "run_id": "6300589c1b7a46c1949b967814859bf3",
+    "status": "TEST_COMPLETE"
+  }
+}

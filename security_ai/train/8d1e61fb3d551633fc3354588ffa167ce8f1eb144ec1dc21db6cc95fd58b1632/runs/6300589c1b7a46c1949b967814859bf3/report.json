@@ -1,0 +1,330 @@
+{
+  "run_id": "6300589c1b7a46c1949b967814859bf3",
+  "algorithm": "XGBOOST",
+  "created_utc": "2026-11-28T16:40:36.997499+00:00",
+  "model_version": "network-ids-model-1",
+  "status": "BENCHMARK_ONLY",
+  "run_type": "FULL_EVALUATION",
+  "dataset_id": "8d1e61fb3d551633",
+  "dataset_version": "cic38-three-class-1",
+  "dataset": {
+    "version": "cic38-three-class-1",
+    "id": "8d1e61fb3d551633",
+    "manifest_sha256": "8d1e61fb3d551633fc3354588ffa167ce8f1eb144ec1dc21db6cc95fd58b1632",
+    "splits": {
+      "TRAIN": {
+        "rows": 1810578,
+        "fraction": 0.7,
+        "sha256": "f47c1b4e8d48aa80038b78be9518429f9334261eb9fa454d582aa568821706e2"
+      },
+      "VALIDATION": {
+        "rows": 387981,
+        "fraction": 0.15,
+        "sha256": "99857623ca4320c935a0094a99c8c1ab22b3a632088aedaab124c832bfb056a2"
+      },
+      "TEST": {
+        "rows": 387981,
+        "fraction": 0.15,
+        "sha256": "7d75ed198f4ea274e4e4b74412db579caf33ce09a084c6bb92e6994ccdab81be"
+      }
+    }
+  },
+  "dataset_manifest_sha256": "8d1e61fb3d551633fc3354588ffa167ce8f1eb144ec1dc21db6cc95fd58b1632",
+  "schema": {
+    "order": [
+      "Header_Length",
+      "Protocol Type",
+      "Time_To_Live",
+      "Rate",
+      "fin_flag_number",
+      "syn_flag_number",
+      "rst_flag_number",
+      "psh_flag_number",
+      "ack_flag_number",
+      "ece_flag_number",
+      "cwr_flag_number",
+      "ack_count",
+      "syn_count",
+      "fin_count",
+      "rst_count",
+      "HTTP",
+      "HTTPS",
+      "DNS",
+      "Telnet",
+      "SMTP",
+      "SSH",
+      "IRC",
+      "TCP",
+      "UDP",
+      "DHCP",
+      "ARP",
+      "ICMP",
+      "IGMP",
+      "IPv",
+      "LLC",
+      "Tot sum",
+      "Min",
+      "Max",
+      "AVG",
+      "Std",
+      "Tot size",
+      "IAT",
+      "Variance"
+    ],
+    "schema": "tabular-classifier-1"
+  },
+  "scaling": "NONE",
+  "imputer": "TRAIN_MEDIAN",
+  "label_mapping": {
+    "Benign": 0,
+    "DoS": 1,
+    "DDoS": 2
+  },
+  "threshold": null,
+  "config": {
+    "seed": 42,
+    "threads": 4,
+    "memory_mib": 8192,
+    "timeout_seconds": 1800,
+    "train_cap_per_class": 0,
+    "validation_cap": 30000,
+    "features": "DATASET",
+    "preset": "FULL_TRAINING",
+    "balanced": true,
+    "normal_fpr_limit": 0.01,
+    "scaling": "NONE",
+    "level": "quick",
+    "auto_test": true,
+    "reuse_test": true,
+    "dataset_manifest_sha256": "8d1e61fb3d551633fc3354588ffa167ce8f1eb144ec1dc21db6cc95fd58b1632",
+    "algorithms": [
+      "XGBOOST"
+    ],
+    "hyperparameters": {
+      "XGBOOST": {
+        "n_estimators": 300,
+        "max_depth": 8,
+        "learning_rate": 0.04
+      }
+    }
+  },
+  "rows": {
+    "used_train": 1810578,
+    "fitted_train": 1810578,
+    "early_stopping": 0,
+    "available_train": 1810578,
+    "used_validation": 387981,
+    "available_validation": 387981,
+    "train_normal": 603526,
+    "train_attack": 603526
+  },
+  "training_seconds": 69.90887179999845,
+  "inference_ms_per_row_batch": 0.004613425142004554,
+  "train": {
+    "rows": 1810578,
+    "accuracy": 0.8832063573068931,
+    "per_class": [
+      {
+        "label": "Benign",
+        "precision": 0.9999917154214116,
+        "recall": 1.0,
+        "f1": 0.9999958576935472,
+        "support": 603526
+      },
+      {
+        "label": "DoS",
+        "precision": 0.7755309429772161,
+        "recall": 0.9142389888753757,
+        "f1": 0.8391919062871674,
+        "support": 603526
+      },
+      {
+        "label": "DDoS",
+        "precision": 0.8955641605643523,
+        "recall": 0.7353800830453038,
+        "f1": 0.8076058385792778,
+        "support": 603526
+      }
+    ],
+    "confusion_labels": [
+      "Benign",
+      "DoS",
+      "DDoS"
+    ],
+    "confusion_matrix": [
+      [
+        603526,
+        0,
+        0
+      ],
+      [
+        3,
+        551767,
+        51756
+      ],
+      [
+        2,
+        159703,
+        443821
+      ]
+    ],
+    "macro_f1": 0.8822645341866641,
+    "weighted_f1": 0.8822645341866641
+  },
+  "validation": {
+    "rows": 387981,
+    "accuracy": 0.8778419561782664,
+    "per_class": [
+      {
+        "label": "Benign",
+        "precision": 0.9999381451269957,
+        "recall": 1.0,
+        "f1": 0.999969071606962,
+        "support": 129327
+      },
+      {
+        "label": "DoS",
+        "precision": 0.7649832477394151,
+        "recall": 0.91451127761411,
+        "f1": 0.8330909052487735,
+        "support": 129327
+      },
+      {
+        "label": "DDoS",
+        "precision": 0.8937716262975779,
+        "recall": 0.7190145909206894,
+        "f1": 0.7969250151049634,
+        "support": 129327
+      }
+    ],
+    "confusion_labels": [
+      "Benign",
+      "DoS",
+      "DDoS"
+    ],
+    "confusion_matrix": [
+      [
+        129327,
+        0,
+        0
+      ],
+      [
+        4,
+        118271,
+        11052
+      ],
+      [
+        4,
+        36335,
+        92988
+      ]
+    ],
+    "macro_f1": 0.8766616639868996,
+    "weighted_f1": 0.8766616639868996
+  },
+  "test": {
+    "rows": 387981,
+    "accuracy": 0.775684891785938,
+    "per_class": [
+      {
+        "label": "Benign",
+        "precision": 0.9999149515223678,
+        "recall": 1.0,
+        "f1": 0.9999574739527961,
+        "support": 129327
+      },
+      {
+        "label": "DoS",
+        "precision": 0.6762446040767346,
+        "recall": 0.6274637160067117,
+        "f1": 0.6509415421638424,
+        "support": 129327
+      },
+      {
+        "label": "DDoS",
+        "precision": 0.6525731183959032,
+        "recall": 0.6995909593511023,
+        "f1": 0.6752645798814801,
+        "support": 129327
+      }
+    ],
+    "confusion_labels": [
+      "Benign",
+      "DoS",
+      "DDoS"
+    ],
+    "confusion_matrix": [
+      [
+        129327,
+        0,
+        0
+      ],
+      [
+        10,
+        81148,
+        48169
+      ],
+      [
+        1,
+        38850,
+        90476
+      ]
+    ],
+    "macro_f1": 0.7753878653327062,
+    "weighted_f1": 0.7753878653327063,
+    "inference_ms_per_row_batch": 0.004602360682652433
+  },
+  "model_bytes": 2516758,
+  "model_sha256": "56b98997eebae7e826f33913a0690f36bdd9000dc76b0ef4d79640894da68a97",
+  "versions": {
+    "numpy": "2.4.4",
+    "scikit-learn": "1.9.0",
+    "xgboost-cpu": "3.4.1",
+    "lightgbm": "4.7.0",
+    "duckdb": "2.0.1"
+  },
+  "feature_importance": {
+    "Header_Length": 0.07503348588943481,
+    "Protocol Type": 0.000302867847494781,
+    "Time_To_Live": 0.004211929626762867,
+    "Rate": 0.004420872312039137,
+    "fin_flag_number": 0.0510583333671093,
+    "syn_flag_number": 0.009212428703904152,
+    "rst_flag_number": 0.006627759430557489,
+    "psh_flag_number": 0.04092102497816086,
+    "ack_flag_number": 0.02230262942612171,
+    "ece_flag_number": 0.001117669278755784,
+    "cwr_flag_number": 0.0001091076192096807,
+    "ack_count": 0.027033234015107155,
+    "syn_count": 0.009005583822727203,
+    "fin_count": 0.09905830025672913,
+    "rst_count": 0.005189812742173672,
+    "HTTP": 0.0017984185833483934,
+    "HTTPS": 0.5105427503585815,
+    "DNS": 0.0010718876728788018,
+    "Telnet": 0.0008281851187348366,
+    "SMTP": 0.00045717935427092016,
+    "SSH": 0.0003226904955226928,
+    "IRC": 0.0006852812948636711,
+    "TCP": 0.0009452355443499982,
+    "UDP": 0.029884235933423042,
+    "DHCP": 0.001012439257465303,
+    "ARP": 0.0028063966892659664,
+    "ICMP": 0.007149042561650276,
+    "IGMP": 0.00016980395594146103,
+    "IPv": 0.0,
+    "LLC": 0.0,
+    "Tot sum": 0.026127774268388748,
+    "Min": 0.0019786625634878874,
+    "Max": 0.0015194450970739126,
+    "AVG": 0.035408638417720795,
+    "Std": 0.011334736831486225,
+    "Tot size": 0.0,
+    "IAT": 0.007035816088318825,
+    "Variance": 0.0033163418993353844
+  },
+  "automatic_test": {
+    "run_id": "6300589c1b7a46c1949b967814859bf3",
+    "status": "TEST_COMPLETE"
+  }
+}

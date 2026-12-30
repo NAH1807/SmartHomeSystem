@@ -1,0 +1,30 @@
+{
+  "action": "train",
+  "data": {
+    "seed": 42,
+    "threads": 2,
+    "memory_mib": 8192,
+    "timeout_seconds": 1800,
+    "train_cap_per_class": 0,
+    "validation_cap": 30000,
+    "features": "DATASET",
+    "preset": "FULL_TRAINING",
+    "balanced": true,
+    "normal_fpr_limit": 0.01,
+    "scaling": "NONE",
+    "level": "quick",
+    "auto_test": true,
+    "reuse_test": false,
+    "dataset_manifest_sha256": "f426fe6a3657f91bfb49e3bce46861b72307e9468608dfc647e21a9fa9922c9a",
+    "algorithms": [
+      "XGBOOST"
+    ],
+    "hyperparameters": {
+      "XGBOOST": {
+        "n_estimators": 300,
+        "max_depth": 8,
+        "learning_rate": 0.04
+      }
+    }
+  }
+}

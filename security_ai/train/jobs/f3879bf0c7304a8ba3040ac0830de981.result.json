@@ -1,0 +1,11 @@
+{
+  "runs": [
+    "59f4c283deed4ec080afe06406df901f"
+  ],
+  "best_validation_run": "59f4c283deed4ec080afe06406df901f",
+  "selection_uses": "VALIDATION_ONLY",
+  "automatic_test": {
+    "status": "SKIPPED_LOCKED",
+    "locked_run_id": "1d5850fb311645fba8e52633acc2ca0c"
+  }
+}
