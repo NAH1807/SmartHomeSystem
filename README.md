@@ -462,72 +462,71 @@
       `cupertino_icons` `version 1.0.8` cung cấp biểu tượng.
       -Công cụ phát triển: `flutter_test` và `flutter_lints` `version 6.0.0`.
 ### 3. Yêu cầu trước khi chạy
+  - Cài các công cụ và phiên bản khuyến nghị ở trên. Kiểm tra cài đặt bằng `node --version`, `npm --version`, `flutter --version` và `dart --version`.
+  - Khởi động MariaDB và MQTT broker có thể truy cập được từ server.
+  - Trong Android Emulator, địa chỉ `10.0.2.2` trỏ về máy phát triển.
 
-    - Cài các công cụ và phiên bản khuyến nghị ở trên. Kiểm tra cài đặt bằng `node --version`, `npm --version`, `flutter --version` và `dart --version`.
-    - Khởi động MariaDB và MQTT broker có thể truy cập được từ server.
-    - Trong Android Emulator, địa chỉ `10.0.2.2` trỏ về máy phát triển.
+  - Tạo project Flutter
+  Nếu muốn tạo một project Flutter riêng từ mã nguồn mobile hiện có, mở PowerShell tại thư mục gốc repository và tạo bộ khung Android. Cần đặt tên project là `smart_home_app` vì các tệp Dart đang import mã nội bộ bằng tiền tố `package:smart_home_app/...`:
 
-    - Tạo project Flutter
-      Nếu muốn tạo một project Flutter riêng từ mã nguồn mobile hiện có, mở PowerShell tại thư mục gốc repository và tạo bộ khung Android. Cần đặt tên project là `smart_home_app` vì các tệp Dart đang import mã nội bộ bằng tiền tố `package:smart_home_app/...`:
+  ```powershell
+  flutter create --platforms android --project-name smart_home_app smart_home_mobile
+  ```
 
-      ```powershell
-      flutter create --platforms android --project-name smart_home_app smart_home_mobile
-      ```
+    Sao chép mã nguồn và các tệp cấu hình cần thiết từ app hiện tại vào project mới:
 
-      Sao chép mã nguồn và các tệp cấu hình cần thiết từ app hiện tại vào project mới:
+    ```powershell
+    Copy-Item .\smart_home_app\lib .\smart_home_mobile\ -Recurse -Force
+    Copy-Item .\smart_home_app\pubspec.yaml .\smart_home_mobile\ -Force
+    Copy-Item .\smart_home_app\pubspec.lock .\smart_home_mobile\ -Force
+    Copy-Item .\smart_home_app\analysis_options.yaml .\smart_home_mobile\ -Force
+    Copy-Item .\smart_home_app\android\app\src\main\AndroidManifest.xml .\smart_home_mobile\android\app\src\main\AndroidManifest.xml -Force
+    ```
 
-      ```powershell
-      Copy-Item .\smart_home_app\lib .\smart_home_mobile\ -Recurse -Force
-      Copy-Item .\smart_home_app\pubspec.yaml .\smart_home_mobile\ -Force
-      Copy-Item .\smart_home_app\pubspec.lock .\smart_home_mobile\ -Force
-      Copy-Item .\smart_home_app\analysis_options.yaml .\smart_home_mobile\ -Force
-      Copy-Item .\smart_home_app\android\app\src\main\AndroidManifest.xml .\smart_home_mobile\android\app\src\main\AndroidManifest.xml -Force
-      ```
+    Tệp manifest được sao chép để giữ cấu hình cho phép app truy cập HTTP trong môi trường phát triển.
 
-      Tệp manifest được sao chép để giữ cấu hình cho phép app truy cập HTTP trong môi trường phát triển.
-
-      Project này được tạo cho Android. Để chạy trên iOS, cần tạo và cấu hình nền tảng iOS trên macOS.
+    Project này được tạo cho Android. Để chạy trên iOS, cần tạo và cấu hình nền tảng iOS trên macOS.
 ### 4. Chạy dự án
 ### 4.1 Chuẩn bị cơ sở dữ liệu
-    Tạo database và các bảng bằng script có sẵn:
+  Tạo database và các bảng bằng script có sẵn:
 
-    ```bash
-    mariadb -u root -p < smart_home_server/database.sql
-    ```
+  ```bash
+  mariadb -u root -p < smart_home_server/database.sql
+  ```
 ### 4.2 Cấu hình và chạy backend
-    Mở terminal tại thư mục server:
+  Mở terminal tại thư mục server:
 
-    ```bash
-    cd smart_home_server
-    ```
+  ```bash
+  cd smart_home_server
+  ```
 
-    Tạo file .env cấu hình các thông tin MariaDB, MQTT, xác thực và email theo mẫu file env.example.
+  Tạo file .env cấu hình các thông tin MariaDB, MQTT, xác thực và email theo mẫu file env.example.
 
-    Lệnh khởi tạo server:
+  Lệnh khởi tạo server:
 
-    ```bash
-    npm init -y
-    npm install express mariadb cors dotenv
-    npm install --save-dev nodemon
-    ```
+  ```bash
+  npm init -y
+  npm install express mariadb cors dotenv
+  npm install --save-dev nodemon
+  ```
 
-    Cài dependency từ lockfile và chạy server ở chế độ phát triển:
+  Cài dependency từ lockfile và chạy server ở chế độ phát triển:
 
-    ```bash
-    npm ci
-    npm run dev
-    ```
+  ```bash
+  npm ci
+  npm run dev
+  ```
 
-    Hoặc chạy chế độ thông thường bằng `npm start`. Mặc định server lắng nghe cổng `3000`.
+  Hoặc chạy chế độ thông thường bằng `npm start`. Mặc định server lắng nghe cổng `3000`.
 ### 4.3 Cài và chạy ứng dụng Flutter
-    Giữ server đang chạy, mở terminal khác tại thư mục ứng dụng:
+  Giữ server đang chạy, mở terminal khác tại thư mục ứng dụng:
 
-    ```bash
-    cd smart_home_app
-    flutter pub get
-    flutter run
-    ```
+  ```bash
+  cd smart_home_app
+  flutter pub get
+  flutter run
+  ```
 
-    - Cài dependency nhanh
+  - Cài dependency nhanh
 
-    Các lệnh cài package nằm trong [requirement.txt](requirement.txt). Backend và ứng dụng có bộ quản lý dependency riêng.
+  Các lệnh cài package nằm trong [requirement.txt](requirement.txt). Backend và ứng dụng có bộ quản lý dependency riêng.
